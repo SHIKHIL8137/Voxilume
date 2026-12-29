@@ -17,8 +17,8 @@ android {
         applicationId = "app.voxilume"
         minSdk = 33
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.4.1"
         ndk { abiFilters += "arm64-v8a" }
         // The public address of docs/play/privacy-policy.html. The settings page shows the link once this is filled in.
         buildConfigField("String", "PRIVACY_POLICY", "\"\"")

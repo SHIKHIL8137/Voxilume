@@ -6,7 +6,7 @@ The name joins *vox*, Latin for voice, and *lume*, light: the voice comes in pla
 
 Needs Android 13 or newer (64-bit), and Wi-Fi for a few seconds after each restart of the phone. It does not need root or any helper app.
 
-Version 1.4.0. **[Download the APK](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk)**, always the newest release.
+Version 1.4.1. **[Download the APK](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk)**, always the newest release.
 
 - [What it does](#what-it-does)
 - [Set up once](#set-up-once)
@@ -58,6 +58,7 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 - Voice messages keep your real voice: only calls are changed.
 - When you tap Speaker in a call, there is about a second of silence.
 - A second, cloned WhatsApp is not covered.
+- Developer options have to stay on. When you turn them off, Android ends the voice engine, and your real voice is used.
 - Some banking apps refuse to run while developer options are on. Turn those off for banking and on again afterwards; Voxilume then starts its engine again.
 - The pop-up cannot be shown over the lock screen; Android does not allow that. Use the notification there.
 - While the pop-up is allowed, a quiet notification stays, because Android closes apps that wait for a call without one.

@@ -52,6 +52,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import app.voxilume.R
+import app.voxilume.control.ENGINE_NEEDS
 import app.voxilume.control.Need
 import app.voxilume.control.Saved
 import app.voxilume.control.Status
@@ -121,6 +122,7 @@ private fun Hear(ui: UiState, onTest: (Test) -> Unit) = Panel(Modifier.padding(t
             Text(
                 stringResource(
                     when {
+                        ui.needs.any(ENGINE_NEEDS::contains) -> R.string.hear_setup
                         recording -> R.string.hear_recording
                         recorded -> R.string.hear_change
                         ui.detail == UNHEARD -> R.string.hear_unheard
