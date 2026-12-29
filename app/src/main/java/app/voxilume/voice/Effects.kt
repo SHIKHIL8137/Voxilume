@@ -32,12 +32,13 @@ internal class Biquad(hz: Float, high: Boolean) {
 internal fun limit(x: Float, knee: Float, top: Float) =
     if (abs(x) <= knee) x else (knee + (top - knee) * tanh((abs(x) - knee) / (top - knee))).withSign(x)
 
-/** Robot ring, brightness, breath, radio, volume and the final limit. Every amount glides over one block. */
+/** Robot ring, clear consonants, brightness, breath, radio, volume and the final limit. Every amount glides over one block. */
 internal class Effects {
     private val lows = arrayOf(Biquad(300f, high = true), Biquad(300f, high = true))
     private val highs = arrayOf(Biquad(3400f, high = false), Biquad(3400f, high = false))
     private val sharp = Biquad(2500f, high = true)
     private val air = Biquad(2000f, high = true)
+    private val clear = arrayOf(Biquad(1500f, high = true), Biquad(4500f, high = false)) // where consonants are told apart
     private var seed = 1
     private var level = 0f // of the voice over about 6 ms, so the breath stops with the word
     private var robot = 0f
@@ -62,6 +63,7 @@ internal class Effects {
             volume += volumeStep
             turn = (turn + RING / RATE) % 1f
             var x = b[i] * (1 - robot + robot * (0.6f + 1.13f * sin(2 * PI.toFloat() * turn))) // same loudness
+            x += CLEAR * clear[1].next(clear[0].next(x))
             level += (abs(x) - level) * 0.01f
             seed = seed * 1664525 + 1013904223
             x += bright * sharp.next(x) + 1.2f * breath * level * air.next(seed / 2147483648f)
@@ -81,5 +83,6 @@ internal class Effects {
 
     private companion object {
         const val RING = 55f // half the robot's pitch, so both stay in tune
+        const val CLEAR = 0.8f // +5 dB at 2.6 kHz
     }
 }

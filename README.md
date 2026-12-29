@@ -130,7 +130,7 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 | Denoiser | Learns the room noise in pauses and takes it away |
 | Leveler | Brings quiet speech to a steady call volume, and leaves pauses quiet |
 | PitchShifter | Cuts the voice at each beat of the vocal cords and lays the pieces down again (PSOLA). Closer together is higher; squeezed pieces sound like a smaller throat. Pitch and tone are separate, which keeps a voice human and not like a cartoon. Also does Liveliness (how much the pitch moves) and Tremble. |
-| Effects | Robot, brightness, breath, radio, volume, and a limiter that prevents clipping |
+| Effects | Clearer consonants, robot, brightness, breath, radio, volume, and a limiter that prevents clipping |
 
 **Voices that fit everyone.** A fixed step makes a "Woman" out of one speaker and a cartoon out of the next. So a voice can have an *aim*, a natural pitch in Hz. The shifter follows the speaker's usual pitch and works out the step itself; the tone follows at 30 percent, which is about how throats differ between men and women. Tested with computer-made speakers: a man at 92 Hz and a woman at 182 Hz came out as "Man" at 110 and 111 Hz.
 

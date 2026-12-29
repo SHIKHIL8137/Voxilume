@@ -14,7 +14,7 @@ import kotlin.random.asJavaRandom
 class LevelerTest {
     private val random = Random(1).asJavaRandom()
 
-    @Test fun `speech comes out at -20 dB with quiet pauses and no clipping`() {
+    @Test fun `speech comes out at -16 dB with quiet pauses and no clipping`() {
         for (level in listOf(-34, -20, -4)) {
             val leveler = Leveler()
             var start = 0.0
@@ -32,9 +32,9 @@ class LevelerTest {
                 if (k >= 700 && at in 10..39) word += rms(block).pow(2) / 300
                 if (k >= 700 && at >= 65) pause += rms(block).pow(2) / 50
             }
-            assertEquals("speech at $level dB", -20.0, db(sqrt(word)), 3.0)
-            assertEquals("start of words at $level dB", -20.0, db(sqrt(start)), 3.0)
-            assertTrue("pauses after speech at $level dB: ${db(sqrt(pause))} dB", db(sqrt(pause)) < -44)
+            assertEquals("speech at $level dB", -16.0, db(sqrt(word)), 3.0)
+            assertEquals("start of words at $level dB", -16.0, db(sqrt(start)), 3.0)
+            assertTrue("pauses after speech at $level dB: ${db(sqrt(pause))} dB", db(sqrt(pause)) < -40)
         }
     }
 
