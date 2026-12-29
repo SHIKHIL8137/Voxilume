@@ -21,7 +21,7 @@ Version 1.3.0. It installs from an APK file.
 
 ## What it does
 
-- **Human voices:** Younger, Woman, Man, Older, Soft, Deep. **Effects:** Robot, Radio.
+- **Human voices:** Younger, Woman, Man, Young woman, Young man, Child, Baby, Old woman, Older, Soft, Deep. All are made from your own voice, on the phone; no AI voice speaks for you. **Effects:** Robot, Radio.
 - **Your own voices:** move the sliders and save the result under a name. Pitch, Tone and Volume are always shown; Brightness, Breath, Liveliness, Tremble and Robot are under "More sliders".
 - **Hear it while you change it:** say one sentence. It repeats while you tap voices and move sliders, and you hear every change at once. Plain words at both ends of each slider say what it does.
 - **A pop-up during calls:** a small round button at the edge of the screen. Tap it for the switch, the voices and the pitch; tap outside and it goes back to its place. Drag it where you like, or hide it for this call.
@@ -43,7 +43,7 @@ Version 1.3.0. It installs from an APK file.
 - Pick a voice, turn on **Change my voice**, and make a call. Or make the call first and use the pop-up.
 - The pop-up button is filled with colour only while the changed voice is really going out. White or black means your real voice, red means your mic is muted.
 - "Problem. Your mic is muted" means the voice changer stopped working and the other person hears nothing. Tap **Try again** or **Use my real voice**.
-- Woman, Man and Deep learn your usual pitch in the first second of speech and adjust to it. Younger, Older and Soft stay close to your own voice. If one sounds wrong, move Pitch first, then Tone, and save it.
+- Younger, Older and Soft stay close to your own voice. All other human voices learn your usual pitch in the first second of speech and adjust to it. If one sounds wrong, move Pitch first, then Tone, and save it.
 
 **After the phone restarts, start Shizuku again.** Until then your real voice is used, and the app says "Setup needed".
 

@@ -18,7 +18,7 @@ BEFORE YOU INSTALL
 Voxilume needs Shizuku, a free helper app from Google Play, and Android 13 or newer. Setting it up once takes a few minutes, and Shizuku has to be started again after the phone restarts. Voxilume shows you each step. Normal SIM calls are not supported.
 
 VOICES
-• Human voices: Younger, Woman, Man, Older, Soft and Deep. They adjust to how you speak.
+• Human voices: Younger, Woman, Man, Young woman, Young man, Child, Baby, Old woman, Older, Soft and Deep. They adjust to how you speak.
 • Effects: Robot and Radio.
 • Your own: change pitch, tone, brightness, breath and more, then save the voice under a name.
 • Record 5 seconds and compare all voices before you call.
