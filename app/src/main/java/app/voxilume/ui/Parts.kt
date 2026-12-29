@@ -175,7 +175,7 @@ fun VoiceSlider(
     val reset by rememberUpdatedState { onChange(neutral); onDone() }
     val resetLabel = stringResource(R.string.reset, label)
     val (rest, fill, back) = Triple(colorScheme.line, colorScheme.primary, colorScheme.background)
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
         // The slider itself speaks both texts.
         Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(label, Modifier.weight(1f), style = typography.labelLarge)
