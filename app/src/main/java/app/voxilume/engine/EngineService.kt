@@ -100,9 +100,13 @@ class EngineService(app: Context) : IEngine.Stub() {
     }
 
     override fun configure(uids: IntArray?, on: Boolean, voice: FloatArray?) = work {
+        val before = this.voice
         this.voice = VoiceSettings.from(voice ?: floatArrayOf())
         pump?.chain?.settings = this.voice
-        preview?.chain?.settings = this.voice
+        preview?.let {
+            it.chain.settings = this.voice
+            if (this.voice != before) it.play()
+        }
 
         val chosen = uids?.toSet().orEmpty()
         if (chosen == this.uids && on == this.on) return@work
@@ -115,6 +119,11 @@ class EngineService(app: Context) : IEngine.Stub() {
 
     override fun listen(listener: IEngineListener?) = work {
         this.listener = listener
+        try {
+            listener?.asBinder()?.linkToDeath({ work { forget() } }, 0) // nobody could delete the test recording any more
+        } catch (_: RemoteException) {
+            forget()
+        }
         sent = null
         report()
     }
@@ -126,11 +135,24 @@ class EngineService(app: Context) : IEngine.Stub() {
         }
     }
 
-    override fun preview(on: Boolean) = work {
-        if (!on) preview?.cancel()
-        if (!on || preview != null || logic.state != EngineState.READY || audio.mode != AudioManager.MODE_NORMAL) return@work
-        preview = Preview(context, audio, voice, usual) { worker.post(tick) }
+    override fun test(what: Int) = work {
+        val free = logic.state == EngineState.READY && audio.mode == AudioManager.MODE_NORMAL
+        when (Test.entries.getOrNull(what)) {
+            Test.RECORD -> if (free) {
+                forget()
+                preview = Preview(context, audio, voice, usual) { worker.post(tick) }
+            }
+            Test.PLAY -> preview?.play()
+            Test.STOP -> preview?.stop()
+            Test.FORGET -> forget()
+            null -> {}
+        }
         look()
+    }
+
+    private fun forget() {
+        preview?.forget()
+        preview = null
     }
 
     override fun destroy() = exitProcess(0) // runs shutDown
@@ -145,7 +167,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         worker.removeCallbacks(tick)
         val inCall = inCall()
         if (inCall) worker.postDelayed(tick, if (on) 20 else 500) // otherwise the mode listener wakes us
-        if (preview?.state == null) preview = null
+        preview?.let { if (it.state == null && it.detail.isEmpty()) preview = null }
         // Until the app has told us, "off" would be a guess, and it could end a mute that protects the owner.
         if (inCall && uids == null) return
 
@@ -164,10 +186,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         val before = now - lastCallMode < CALL_GAP_MS
         // A second call that rings takes over the mode while the first one goes on.
         if (mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE && before) lastCallMode = now
-        if (mode != AudioManager.MODE_NORMAL && preview != null) {
-            preview?.cancel()
-            preview = null
-        }
+        if (mode != AudioManager.MODE_NORMAL) forget()
         return now - lastCallMode < CALL_GAP_MS
     }
 
@@ -249,6 +268,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         val detail = when (state) {
             EngineState.PROBLEM -> if (pump?.mic?.dead == true) "mic" else "route"
             EngineState.CONNECTING -> if (logic.exposed) EXPOSED else ""
+            EngineState.READY -> preview?.detail.orEmpty()
             else -> ""
         }
         val now = Report(state, callUid, detail)
@@ -269,7 +289,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         closed = true
         lock.tryLock(1, TimeUnit.SECONDS)
         try {
-            preview?.cancel()
+            preview?.forget()
             releaseRoute()
         } finally {
             if (muted) unmute() // last, so that the app has the least time to wait before it mutes again

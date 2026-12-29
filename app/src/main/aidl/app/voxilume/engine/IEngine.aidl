@@ -11,6 +11,6 @@ interface IEngine {
     void listen(IEngineListener listener) = 2;
     /** Leave PROBLEM and try again. */
     void retry() = 3;
-    /** True: record 5 seconds, then play them through the voice chain again and again. False: stop that. */
-    void preview(boolean on) = 4;
+    /** what is a Test ordinal. Once there is a recording, every new voice given to configure plays it too. */
+    void test(int what) = 4;
 }

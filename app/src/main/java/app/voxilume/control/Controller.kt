@@ -23,6 +23,7 @@ import app.voxilume.BuildConfig
 import app.voxilume.engine.EngineState
 import app.voxilume.engine.IEngine
 import app.voxilume.engine.IEngineListener
+import app.voxilume.engine.Test
 import app.voxilume.voice.VoiceSettings
 import rikka.shizuku.Shizuku
 
@@ -178,8 +179,8 @@ class Controller private constructor(private val context: Context) {
 
     fun useRealVoice() = setOn(false)
 
-    fun preview(on: Boolean) {
-        worker.post { tell { it.preview(on) } }
+    fun test(what: Test) {
+        worker.post { tell { it.test(what.ordinal) } }
     }
 
     private fun change(edit: (Saved) -> Saved) {
