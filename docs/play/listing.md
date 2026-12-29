@@ -18,7 +18,7 @@ BEFORE YOU INSTALL
 Voxilume needs Android 13 or newer and no other app. Setting it up once takes a few minutes: you turn on Android's developer options and pair Voxilume with your phone's own Wireless debugging. Voxilume shows you each step. After the phone restarts it needs Wi-Fi for a few seconds. Normal SIM calls are not supported.
 
 VOICES
-• Human voices: Younger, Woman, Man, Older, Soft and Deep. They adjust to how you speak.
+• Human voices: Younger, Woman, Man, Young woman, Young man, Child, Baby, Old woman, Older, Soft and Deep. They adjust to how you speak.
 • Effects: Robot and Radio.
 • Your own: change pitch, tone, brightness, breath and more, then save the voice under a name.
 • Hear every change at once: say one sentence, then move the sliders while it repeats.

@@ -43,12 +43,17 @@ data class VoiceSettings(
 data class Preset(val name: String, val voice: VoiceSettings)
 
 /**
- * The first six are people. Those with an aim come out alike for every speaker, the others stay close to the speaker's own voice.
+ * All but the last two are people. Those with an aim come out alike for every speaker, the others stay close to the speaker's own voice.
  */
 val BUILT_IN = listOf(
     Preset("Younger", VoiceSettings(pitch = 3f, tone = 1.5f, bright = 2f, lively = 1.2f)),
     Preset("Woman", VoiceSettings(aim = 205f, bright = 1.5f, breath = 0.2f, lively = 1.1f)),
     Preset("Man", VoiceSettings(aim = 110f, lively = 0.9f)),
+    Preset("Young woman", VoiceSettings(aim = 230f, bright = 1f, breath = 0.1f, lively = 1.2f)),
+    Preset("Young man", VoiceSettings(aim = 135f, bright = 1.5f, lively = 1.15f)),
+    Preset("Child", VoiceSettings(aim = 265f, tone = 1f, breath = 0.1f, lively = 1.2f)),
+    Preset("Baby", VoiceSettings(aim = 320f, tone = 2f, breath = 0.15f, lively = 1.3f)),
+    Preset("Old woman", VoiceSettings(aim = 180f, tone = -0.5f, bright = -3f, breath = 0.3f, lively = 0.85f, shake = 0.5f)),
     Preset("Older", VoiceSettings(pitch = -1f, tone = -1f, bright = -4f, breath = 0.35f, lively = 0.8f, shake = 0.6f)),
     Preset("Soft", VoiceSettings(pitch = 1f, tone = 0.5f, bright = -2f, breath = 0.45f, lively = 0.9f)),
     Preset("Deep", VoiceSettings(aim = 85f, tone = -1f, bright = -1f)),

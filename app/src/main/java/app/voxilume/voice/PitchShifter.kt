@@ -34,7 +34,7 @@ internal class PitchShifter(usual: Float = 0f) {
     private val lowPass = Biquad(900f, high = false)
     private val alike = FloatArray(LONGEST + 2)
     private val made = FloatArray(BLOCK)
-    private val grains = Array(32) { Grain() } // more than ever sound at once: high voice, highest pitch
+    private val grains = Array(64) { Grain() } // more than ever sound at once: high voice, highest pitch
     private var slot = 0
     private var next = NOW.toFloat() // middle of the next grain
     private var mark = 0f // the pulse used last
@@ -71,9 +71,11 @@ internal class PitchShifter(usual: Float = 0f) {
         tremble = (tremble + TREMBLE * BLOCK / RATE) % 1f
         val moved = if (period > 0) (usual / period).pow(v.lively - 1).coerceIn(0.7f, 1.4f) else 1f
         val shaken = 1 + 0.03f * v.shake * sin(2 * PI.toFloat() * tremble)
-        val up = 2f.pow((v.pitch + aimed).coerceIn(-16f, 16f) / 12) * (moved * shaken).pow(1 - v.robot)
-        // Between men and women the throat differs by about 3 semitones where the pitch differs by 10.
-        val rate = 2f.pow((v.tone + 0.3f * aimed.coerceIn(-12f, 12f)).coerceIn(-6f, 6f) / 12)
+        val up = 2f.pow((v.pitch + aimed).coerceIn(-16f, 22f) / 12) * (moved * shaken).pow(1 - v.robot)
+        // Between men and women the throat differs by about 3 semitones where the pitch differs by 10, and on to small children.
+        val throat = 2f.pow((v.tone + 0.3f * aimed.coerceIn(-12f, 20f)).coerceIn(-6f, 8f) / 12)
+        // "S" and "sh" are made at the teeth and differ much less between people than the vowels.
+        val rate = if (period > 0) throat else sqrt(throat)
         val half = if (period > 0) period / rate else HISS
         while (next - half < NOW + BLOCK) lay(half, up, rate, v.robot)
         made.fill(0f)
@@ -86,7 +88,7 @@ internal class PitchShifter(usual: Float = 0f) {
     }
 
     private fun lay(half: Float, up: Float, rate: Float, robot: Float) {
-        val g = grains[slot++ and 31]
+        val g = grains[slot++ and 63]
         g.at = next
         g.rate = rate
         g.left = min(half, next - NOW)
