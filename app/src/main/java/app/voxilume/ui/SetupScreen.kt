@@ -18,7 +18,7 @@ import app.voxilume.control.Need
 
 /**
  * What is still missing, one button each. It sits on the home screen instead of covering it:
- * Shizuku can stop during a call, and "Use my real voice" must stay in reach then.
+ * the engine can stop during a call, and "Use my real voice" must stay in reach then.
  */
 @Composable
 fun SetupSteps(needs: List<Need>, onFix: (Need) -> Unit) {
@@ -32,9 +32,10 @@ fun SetupSteps(needs: List<Need>, onFix: (Need) -> Unit) {
         needs.forEachIndexed { i, need ->
             if (i > 0) HorizontalDivider(color = colorScheme.line)
             val (title, why, action) = when (need) {
-                Need.INSTALL_SHIZUKU -> Triple(R.string.install_shizuku, R.string.install_shizuku_why, R.string.install_shizuku_do)
-                Need.START_SHIZUKU -> Triple(R.string.start_shizuku, R.string.start_shizuku_why, R.string.start_shizuku_do)
-                Need.ALLOW_SHIZUKU -> Triple(R.string.allow_shizuku, R.string.allow_shizuku_why, R.string.allow)
+                Need.DEVELOPER -> Triple(R.string.developer, R.string.developer_why, R.string.developer_do)
+                Need.WIFI -> Triple(R.string.wifi, R.string.wifi_why, R.string.wifi_do)
+                Need.PAIR -> Triple(R.string.pair, R.string.pair_why, R.string.pair_do)
+                Need.DEBUGGING -> Triple(R.string.debugging, R.string.debugging_why, R.string.pair_do)
                 Need.ALLOW_ALERTS -> Triple(R.string.allow_alerts, R.string.allow_alerts_why, R.string.allow)
                 Need.ALLOW_POPUP -> Triple(R.string.allow_popup, R.string.allow_popup_why, R.string.allow)
                 Need.ALLOW_BACKGROUND -> Triple(R.string.allow_background, R.string.allow_background_why, R.string.allow_background_do)

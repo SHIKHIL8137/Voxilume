@@ -24,7 +24,7 @@ internal fun Any.hidden(name: String, vararg args: Pair<Class<*>, Any?>): Any? =
 @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
 internal fun shellContext(): Context {
     val threads = Class.forName("android.app.ActivityThread")
-    val thread = threads.hidden(null, "currentActivityThread")!! // made by Shizuku; a second one would break the process
+    val thread = threads.hidden(null, "systemMain")!!
     val shell = object : ContextWrapper(thread.hidden("getSystemContext") as Context) {
         override fun getPackageName() = SHELL
         override fun getOpPackageName() = SHELL
@@ -32,7 +32,7 @@ internal fun shellContext(): Context {
         override fun getDeviceId() = 0
         override fun getAttributionSource() = AttributionSource.Builder(Process.myUid()).setPackageName(SHELL).build()
     }
-    // vivo's audio classes and AudioTrack take our identity from ActivityThread.currentApplication(), which Shizuku set to the app.
+    // vivo's audio classes and AudioTrack take our identity from ActivityThread.currentApplication(), which is the system's until now.
     threads.getDeclaredField("mInitialApplication").apply { isAccessible = true }
         .set(thread, Instrumentation.newApplication(Application::class.java, shell))
     return shell

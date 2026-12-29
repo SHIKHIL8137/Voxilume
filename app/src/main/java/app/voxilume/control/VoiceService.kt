@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -19,18 +20,24 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import app.voxilume.R
+import app.voxilume.phone.Pairing
 import app.voxilume.ui.MainActivity
 import app.voxilume.ui.Popup
 
 private const val ONGOING = 1
 private const val ALERT = 2
+private const val SETUP = 3
 private const val TURN_ON = "on"
 private const val TURN_OFF = "off"
 private const val RETRY = "retry"
+private const val CODE = "code"
+
+/** Waits for the phone's pairing window and asks for the code in it. */
+const val PAIR = "pair"
 
 /**
  * Keeps the app alive to watch for calls while the voice is on or the pop-up is wanted, and until the call ends after it was
- * switched off, so it can be switched on again from the notification.
+ * switched off, so it can be switched on again from the notification. While the phone is being paired, it asks for the code.
  */
 class VoiceService : Service() {
     private val controller by lazy { Controller.get(this) }
@@ -46,10 +53,11 @@ class VoiceService : Service() {
         super.onCreate()
         val state = NotificationChannel("state", getString(R.string.channel_state), NotificationManager.IMPORTANCE_LOW)
         val problem = NotificationChannel("problem", getString(R.string.channel_problem), NotificationManager.IMPORTANCE_HIGH)
-        notifications.createNotificationChannels(listOf(state, problem))
+        val setup = NotificationChannel("setup", getString(R.string.setup), NotificationManager.IMPORTANCE_HIGH)
+        notifications.createNotificationChannels(listOf(state, problem, setup))
         scope.launch {
             controller.state.distinctUntilChangedBy {
-                listOf(it.saved.on, it.saved.popup, Need.ALLOW_POPUP in it.needs, it.status, it.callApp, it.chosenCall)
+                listOf(it.saved.on, it.saved.popup, Need.ALLOW_POPUP in it.needs, it.status, it.callApp, it.chosenCall, it.pairing)
             }.collect { show(it) }
         }
     }
@@ -60,6 +68,8 @@ class VoiceService : Service() {
             TURN_ON -> controller.setOn(true)
             TURN_OFF -> controller.setOn(false)
             RETRY -> controller.retry()
+            PAIR -> controller.pair(::show)
+            CODE -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(CODE)?.let { controller.giveCode(it.filter(Char::isDigit).toString()) }
         }
         show(controller.state.value)
         return START_STICKY
@@ -82,7 +92,7 @@ class VoiceService : Service() {
         alert(ui)
         popup.show(ui.wantsPopup)
         // With the number of the last start, so a start that is still on its way is not cut off.
-        if (!isNeeded(this, ui.saved) && ui.engine !in IN_CALL) stopSelf(lastStart)
+        if (!isNeeded(this, ui.saved) && ui.engine !in IN_CALL && !ui.pairing && !ui.starting) stopSelf(lastStart)
     }
 
     private fun ongoing(ui: UiState) = notification("state", ui)
@@ -112,9 +122,36 @@ class VoiceService : Service() {
         )
     }
 
-    private fun notification(channel: String, ui: UiState) = Notification.Builder(this, channel)
+    private fun show(step: Pairing) {
+        val (title, text) = when (step) {
+            Pairing.ASK -> R.string.code_ask to R.string.code_ask_why
+            Pairing.CHECKING -> R.string.code_checking to null
+            Pairing.WRONG -> R.string.code_wrong to R.string.code_wrong_why
+            Pairing.DONE -> R.string.code_right to R.string.code_right_why
+            Pairing.CLOSED, Pairing.GIVEN_UP -> return notifications.cancel(SETUP)
+        }
+        val message = notification("setup", getString(title)).setContentText(text?.let(::getString))
+        when (step) {
+            // Opening Voxilume would close the phone's window, and the code with it.
+            Pairing.ASK -> message.setContentIntent(null).addAction(typeCode())
+            Pairing.DONE -> message.setAutoCancel(true).setOngoing(false)
+            else -> {}
+        }
+        notifications.notify(SETUP, message.build())
+    }
+
+    private fun typeCode(): Notification.Action {
+        val intent = Intent(this, VoiceService::class.java).setAction(CODE)
+        val reply = PendingIntent.getForegroundService(this, 1, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_voice), getString(R.string.code_type), reply)
+            .addRemoteInput(RemoteInput.Builder(CODE).setLabel(getString(R.string.code_digits)).build()).build()
+    }
+
+    private fun notification(channel: String, ui: UiState) = notification(channel, ui.statusText(this))
+
+    private fun notification(channel: String, title: String) = Notification.Builder(this, channel)
         .setSmallIcon(R.drawable.ic_voice)
-        .setContentTitle(ui.statusText(this))
+        .setContentTitle(title)
         .setContentIntent(openApp(this))
         .setOngoing(true)
         .setShowWhen(false)
@@ -133,8 +170,8 @@ class VoiceService : Service() {
         }
 
         /** False when Android does not allow it now, because the app is in the background. */
-        fun start(context: Context): Boolean = try {
-            context.startForegroundService(Intent(context, VoiceService::class.java))
+        fun start(context: Context, action: String? = null): Boolean = try {
+            context.startForegroundService(Intent(context, VoiceService::class.java).setAction(action))
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
             Log.w("Voice", "Android refused the start in the background", e)

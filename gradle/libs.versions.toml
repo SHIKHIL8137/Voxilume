@@ -2,7 +2,6 @@
 agp = "9.4.1"
 kotlin = "2.5.0"
 composeBom = "2026.09.00"
-shizuku = "13.1.5"
 activity = "1.13.1"
 
 [libraries]
@@ -11,8 +10,6 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeB
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-tooling = { module = "androidx.compose.ui:ui-tooling" }
-shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
-shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 junit = { module = "junit:junit", version = "4.13.2" }
 
 [plugins]

@@ -134,7 +134,7 @@ fun Promises() = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         R.string.promise_memory to R.string.promise_memory_text,
         R.string.promise_mute to R.string.promise_mute_text,
         R.string.promise_apps to R.string.promise_apps_text,
-        R.string.promise_shizuku to R.string.promise_shizuku_text,
+        R.string.promise_rights to R.string.promise_rights_text,
         R.string.fair_use to R.string.fair_use_text,
     )) Column {
         Text(stringResource(title), style = typography.titleMedium)
@@ -144,7 +144,6 @@ fun Promises() = Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
 
 private val LICENCES = listOf(
     Triple("Kotlin, coroutines, AndroidX and Jetpack Compose", "Apache License 2.0", "apache-2.0.txt"),
-    Triple("Shizuku API", "MIT License", "shizuku-api.txt"),
     Triple("Geist, the typeface", "SIL Open Font License 1.1", "geist.txt"),
 )
 

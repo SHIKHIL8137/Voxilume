@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class StatusTest {
-    private val needs = listOf(emptyList(), listOf(Need.ALLOW_ALERTS), listOf(Need.START_SHIZUKU))
+    private val needs = listOf(emptyList(), listOf(Need.ALLOW_ALERTS), listOf(Need.WIFI))
 
     @Test fun `changed voice is claimed only when the engine says so`() {
         for (engine in EngineState.entries + null) for (muted in listOf(true, false)) for (need in needs) for (on in listOf(true, false)) {
@@ -15,8 +15,8 @@ class StatusTest {
     }
 
     @Test fun `without an engine it says what is wrong`() {
-        assertEquals(Status.PROBLEM, UiState(needs = listOf(Need.START_SHIZUKU), muted = true).status)
-        assertEquals(Status.SETUP, UiState(needs = listOf(Need.START_SHIZUKU)).status)
+        assertEquals(Status.PROBLEM, UiState(needs = listOf(Need.WIFI), muted = true).status)
+        assertEquals(Status.SETUP, UiState(needs = listOf(Need.WIFI)).status)
         assertEquals(Status.OFFLINE, UiState(needs = listOf(Need.ALLOW_ALERTS)).status)
         assertEquals(Status.OFFLINE, UiState().status)
         assertEquals(Status.STARTING, UiState(starting = true).status)
