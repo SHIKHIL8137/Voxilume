@@ -6,7 +6,7 @@ The name joins *vox*, Latin for voice, and *lume*, light: the voice comes in pla
 
 Needs Android 13 or newer (64-bit) and the free helper app [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api). It does not need root.
 
-Version 1.2.0. It installs from an APK file.
+Version 1.3.0. It installs from an APK file.
 
 - [What it does](#what-it-does)
 - [Set up once](#set-up-once)
@@ -23,7 +23,7 @@ Version 1.2.0. It installs from an APK file.
 
 - **Human voices:** Younger, Woman, Man, Older, Soft, Deep. **Effects:** Robot, Radio.
 - **Your own voices:** move the sliders and save the result under a name. Pitch, Tone and Volume are always shown; Brightness, Breath, Liveliness, Tremble and Robot are under "More sliders".
-- **Compare before you call:** record 5 seconds, then tap one voice after the other while the recording repeats.
+- **Hear it while you change it:** say one sentence. It repeats while you tap voices and move sliders, and you hear every change at once. Plain words at both ends of each slider say what it does.
 - **A pop-up during calls:** a small round button at the edge of the screen. Tap it for the switch, the voices and the pitch; tap outside and it goes back to its place. Drag it where you like, or hide it for this call.
 - **The same switch** in the notification and as a Quick Settings tile, which also work on the lock screen.
 - **You choose the apps.** All others keep your real voice.
@@ -39,6 +39,7 @@ Version 1.2.0. It installs from an APK file.
 
 ## Use it
 
+- Find your voice first: tap **Speak for 5 seconds**, say a sentence, then tap voices and move sliders until you like what you hear. After a few quiet repeats it stops; the next change starts it again.
 - Pick a voice, turn on **Change my voice**, and make a call. Or make the call first and use the pop-up.
 - The pop-up button is filled with colour only while the changed voice is really going out. White or black means your real voice, red means your mic is muted.
 - "Problem. Your mic is muted" means the voice changer stopped working and the other person hears nothing. Tap **Try again** or **Use my real voice**.
@@ -66,7 +67,7 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 | What you get | How it is done | Where |
 |---|---|---|
 | Your voice goes only into your call | The app has no internet permission, and there is no network code in any part of it. No account, ads, analytics or crash reports. | `AndroidManifest.xml` |
-| Nothing is saved | Calls are changed in memory in pieces of 10 ms. The 5-second test recording lives in memory and is gone when you stop it. | `engine/Pump.kt`, `engine/Preview.kt` |
+| Nothing is saved | Calls are changed in memory in pieces of 10 ms. The 5-second test recording lives in memory and is gone when you leave the app, when a call starts, or when the app ends for any reason. | `engine/Pump.kt`, `engine/Preview.kt` |
 | Muted if something breaks | If the calling app stops hearing the changed voice, a new route is started before the old one closes. If two tries fail, which takes about 2 seconds, the mic is muted; if the engine dies, it is muted at once. It stays muted until the changed voice is back, the call ends, or you ask for your real voice. | `engine/CallLogic.kt`, `control/MicGuard.kt` |
 | It never claims more than it knows | "Changed voice" is shown only after checking in Android's own list of audio links that the calling app really hears our sound. | `engine/Links.kt` |
 | Only the apps you choose | The route is made for the user ids of those apps, and exists only during a call with the switch on. At the start of any call the mic is opened until the engine sees which app is calling; for an app you did not choose it is closed again and the sound is thrown away. | `engine/Route.kt` |

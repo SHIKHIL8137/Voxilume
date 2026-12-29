@@ -3,6 +3,7 @@
 package app.voxilume.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -164,12 +165,13 @@ fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Surface(
     Box(Modifier.heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp), Alignment.Center) { Text(text, style = typography.labelLarge) }
 }
 
-/** The filled part runs from [neutral], so it shows how far this is from the real voice. A double tap goes back there. */
+/** [low] and [high] say in plain words what its two ends do. The filled part runs from [neutral], so it shows how far this is from the real voice. A double tap goes back there. */
 @Composable
 fun VoiceSlider(
-    label: String, shown: String, value: Float, range: ClosedFloatingPointRange<Float>, neutral: Float, step: Float,
+    @StringRes name: Int, @StringRes low: Int, @StringRes high: Int, shown: String, value: Float, range: ClosedFloatingPointRange<Float>, neutral: Float, step: Float,
     onChange: (Float) -> Unit, onDone: () -> Unit,
 ) {
+    val label = stringResource(name)
     val reset by rememberUpdatedState { onChange(neutral); onDone() }
     val resetLabel = stringResource(R.string.reset, label)
     val (rest, fill, back) = Triple(colorScheme.line, colorScheme.primary, colorScheme.background)
@@ -197,6 +199,10 @@ fun VoiceSlider(
                 }
             },
         )
+        Row(Modifier.clearAndSetSemantics {}, Arrangement.SpaceBetween) {
+            Text(stringResource(low), Modifier.weight(1f), color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
+            Text(stringResource(high), color = colorScheme.onSurfaceVariant, style = typography.bodyMedium)
+        }
     }
 }
 

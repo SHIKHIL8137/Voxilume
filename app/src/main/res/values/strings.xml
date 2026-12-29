@@ -12,7 +12,7 @@
     <string name="status_call_changed">In a call with %1$s. Changed voice</string>
     <string name="status_problem">Problem. Your mic is muted</string>
     <string name="status_recording">Recording. Speak now</string>
-    <string name="status_playing">Playing. Tap a voice to compare</string>
+    <string name="status_playing">This is how you sound</string>
     <string name="some_app">an app</string>
 
     <!-- State: tile -->
@@ -55,8 +55,14 @@
     <string name="name_refused">Type a name you have not used yet</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="record_and_listen">Record 5 s and compare voices</string>
-
+    <string name="hear">Hear it while you change it</string>
+    <string name="hear_start">Say one sentence. Then tap a voice or move a slider, and you hear it at once.</string>
+    <string name="hear_recording">Speak now, as you do in a call.</string>
+    <string name="hear_change">Tap a voice or move a slider. You hear every change at once.</string>
+    <string name="hear_unheard">Nothing was heard. Speak a little louder and try again.</string>
+    <string name="speak">Speak for 5 seconds</string>
+    <string name="speak_again">Speak again</string>
+    <string name="listen">Listen</string>
     <string name="stop">Stop</string>
     <string name="auto">Auto</string>
     <string name="auto_and">Auto %1$s</string>
@@ -64,6 +70,21 @@
     <string name="breath">Breath</string>
     <string name="lively">Liveliness</string>
     <string name="shake">Tremble</string>
+    <string name="lower">Lower</string>
+    <string name="higher">Higher</string>
+    <string name="thicker">Thicker</string>
+    <string name="thinner">Thinner</string>
+    <string name="muffled">Muffled</string>
+    <string name="clear">Clear</string>
+    <string name="firm">Firm</string>
+    <string name="airy">Airy</string>
+    <string name="flat">Flat</string>
+    <string name="lively_end">Lively</string>
+    <string name="steady">Steady</string>
+    <string name="shaky">Shaky</string>
+    <string name="human">Human</string>
+    <string name="quieter">Quieter</string>
+    <string name="louder">Louder</string>
     <string name="more_sliders">More sliders</string>
     <string name="fewer_sliders">Fewer sliders</string>
 
@@ -108,7 +129,7 @@
     <string name="promise_offline">No internet, no account</string>
     <string name="promise_offline_text">Voxilume has no internet permission, no ads and no tracking. The part that runs through Shizuku has nothing in it that connects to the internet.</string>
     <string name="promise_memory">Nothing is saved</string>
-    <string name="promise_memory_text">Calls are changed as you speak and never recorded. A test recording is gone when you stop it.</string>
+    <string name="promise_memory_text">Calls are changed as you speak and never recorded. A test recording stays in the memory of your phone and is gone when you leave the app or a call starts.</string>
     <string name="promise_mute">Muted if something breaks</string>
     <string name="promise_mute_text">If the changed voice stops in a call, Voxilume tries to bring it back for about 2 seconds, then mutes your mic. In that time, and for a moment when a call starts, your real voice may be heard.</string>
     <string name="promise_apps">Only in the apps you choose</string>

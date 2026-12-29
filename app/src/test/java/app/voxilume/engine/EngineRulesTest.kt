@@ -1,5 +1,6 @@
 package app.voxilume.engine
 
+import app.voxilume.voice.BLOCK
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -42,5 +43,20 @@ class EngineRulesTest {
         assertEquals((1..160).toList(), newestOf(160))
         assertEquals((341..500).toList(), newestOf(500))
         assertEquals((341..500).toList(), newestOf(500, piece = 70))
+    }
+
+    @Test fun `a test recording starts and ends with the speech in it`() {
+        val sound = ShortArray(500 * BLOCK) { if (it / BLOCK in 200 until 300) (if (it % 2 == 0) 4000 else -4000) else 40 }
+        val spoken = trim(sound, sound.size)
+        assertEquals(129 * BLOCK, spoken.size) // 10 blocks before, 19 after
+        assertEquals(40, spoken[10 * BLOCK - 1].toInt())
+        assertEquals(4000, spoken[10 * BLOCK].toInt())
+        assertEquals(500 * BLOCK, trim(ShortArray(500 * BLOCK) { 4000 }, 500 * BLOCK).size)
+        assertEquals("only the filled part counts", 100 * BLOCK, trim(ShortArray(500 * BLOCK) { 4000 }, 100 * BLOCK).size)
+    }
+
+    @Test fun `silence is no test recording`() {
+        assertEquals(0, trim(ShortArray(500 * BLOCK) { 40 }, 500 * BLOCK).size)
+        assertEquals(0, trim(ShortArray(500 * BLOCK), 0).size)
     }
 }

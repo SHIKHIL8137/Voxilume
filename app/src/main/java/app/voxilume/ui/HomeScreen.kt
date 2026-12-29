@@ -1,9 +1,14 @@
 package app.voxilume.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.OutlinedIconButton
@@ -27,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -34,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -51,6 +59,9 @@ import app.voxilume.control.UiState
 import app.voxilume.control.status
 import app.voxilume.control.statusText
 import app.voxilume.engine.EngineState
+import app.voxilume.engine.RECORDED
+import app.voxilume.engine.Test
+import app.voxilume.engine.UNHEARD
 import app.voxilume.voice.BUILT_IN
 import app.voxilume.voice.Preset
 import app.voxilume.voice.VoiceSettings
@@ -66,7 +77,7 @@ fun HomeScreen(
     onVoiceDone: () -> Unit,
     onSave: (String) -> Boolean,
     onDelete: (String) -> Unit,
-    onPreview: (Boolean) -> Unit,
+    onTest: (Test) -> Unit,
     onRetry: () -> Unit,
     onRealVoice: () -> Unit,
     onFix: (Need) -> Unit,
@@ -92,15 +103,42 @@ fun HomeScreen(
         val note = if (ui.saved.apps.isEmpty()) stringResource(R.string.no_app_chosen) else null
         SwitchRow(stringResource(R.string.change_my_voice), ui.saved.on, note, typography.titleMedium, onChange = onSwitch)
     }
-    Spacer(Modifier.height(20.dp))
+    Hear(ui, onTest)
     Voices(ui.saved, onPick = { onVoice(it); onVoiceDone() }, onSave, onDelete)
     Spacer(Modifier.height(16.dp))
     Sliders(ui.saved.voice, onVoice, onVoiceDone)
-    val testing = ui.engine == EngineState.PREVIEW_RECORDING || ui.engine == EngineState.PREVIEW_PLAYING
-    QuietButton(
-        stringResource(if (testing) R.string.stop else R.string.record_and_listen), Modifier.padding(top = 16.dp).fillMaxWidth(),
-        enabled = testing || ui.engine == EngineState.READY, onClick = { onPreview(!testing) },
-    )
+}
+
+/** One sentence of the owner repeats while they tap and slide. Its height hardly changes, so nothing moves away from under a finger. */
+@Composable
+private fun Hear(ui: UiState, onTest: (Test) -> Unit) = Panel(Modifier.padding(top = 12.dp, bottom = 20.dp)) {
+    val recording = ui.engine == EngineState.PREVIEW_RECORDING
+    val playing = ui.engine == EngineState.PREVIEW_PLAYING
+    val recorded = playing || ui.detail == RECORDED
+    Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+        Column {
+            Text(stringResource(R.string.hear), Modifier.semantics { heading() }, style = typography.titleMedium)
+            Text(
+                stringResource(
+                    when {
+                        recording -> R.string.hear_recording
+                        recorded -> R.string.hear_change
+                        ui.detail == UNHEARD -> R.string.hear_unheard
+                        else -> R.string.hear_start
+                    },
+                ),
+                color = colorScheme.onSurfaceVariant, minLines = 2, style = typography.bodyMedium,
+            )
+        }
+        if (recording) Box(Modifier.height(48.dp).fillMaxWidth(), Alignment.Center) {
+            val passed = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { passed.animateTo(1f, tween(5000, easing = LinearEasing)) }
+            LinearProgressIndicator({ passed.value }, Modifier.fillMaxWidth(), trackColor = colorScheme.line)
+        } else if (recorded) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MainButton(stringResource(if (playing) R.string.stop else R.string.listen), Modifier.weight(1f)) { onTest(if (playing) Test.STOP else Test.PLAY) }
+            QuietButton(stringResource(R.string.speak_again), Modifier.weight(1f)) { onTest(Test.RECORD) }
+        } else QuietButton(stringResource(R.string.speak), Modifier.fillMaxWidth(), ui.engine == EngineState.READY) { onTest(Test.RECORD) }
+    }
 }
 
 /** The one large thing on the screen. It has a colour only when the changed voice is live or something is wrong. */
@@ -184,15 +222,15 @@ private fun NameDialog(onSave: (String) -> Boolean, onClose: () -> Unit) {
 private fun Sliders(voice: VoiceSettings, onVoice: (VoiceSettings) -> Unit, onDone: () -> Unit) = Column {
     var all by rememberSaveable { mutableStateOf(false) }
     PitchSlider(voice, onVoice, onDone)
-    VoiceSlider(stringResource(R.string.tone), shown(voice.tone, voice), voice.tone, -6f..6f, 0f, 0.5f, { onVoice(voice.copy(tone = it)) }, onDone)
+    VoiceSlider(R.string.tone, R.string.thicker, R.string.thinner, shown(voice.tone, voice), voice.tone, -6f..6f, 0f, 0.5f, { onVoice(voice.copy(tone = it)) }, onDone)
     if (all) {
-        VoiceSlider(stringResource(R.string.bright), signed(voice.bright), voice.bright, -6f..6f, 0f, 0.5f, { onVoice(voice.copy(bright = it)) }, onDone)
-        VoiceSlider(stringResource(R.string.breath), percent(voice.breath), voice.breath, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(breath = it)) }, onDone)
-        VoiceSlider(stringResource(R.string.lively), percent(voice.lively), voice.lively, 0f..2f, 1f, 0.05f, { onVoice(voice.copy(lively = it)) }, onDone)
-        VoiceSlider(stringResource(R.string.shake), percent(voice.shake), voice.shake, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(shake = it)) }, onDone)
-        VoiceSlider(stringResource(R.string.robot), percent(voice.robot), voice.robot, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(robot = it)) }, onDone)
+        VoiceSlider(R.string.bright, R.string.muffled, R.string.clear, signed(voice.bright), voice.bright, -6f..6f, 0f, 0.5f, { onVoice(voice.copy(bright = it)) }, onDone)
+        VoiceSlider(R.string.breath, R.string.firm, R.string.airy, percent(voice.breath), voice.breath, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(breath = it)) }, onDone)
+        VoiceSlider(R.string.lively, R.string.flat, R.string.lively_end, percent(voice.lively), voice.lively, 0f..2f, 1f, 0.05f, { onVoice(voice.copy(lively = it)) }, onDone)
+        VoiceSlider(R.string.shake, R.string.steady, R.string.shaky, percent(voice.shake), voice.shake, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(shake = it)) }, onDone)
+        VoiceSlider(R.string.robot, R.string.human, R.string.robot, percent(voice.robot), voice.robot, 0f..1f, 0f, 0.05f, { onVoice(voice.copy(robot = it)) }, onDone)
     }
-    VoiceSlider(stringResource(R.string.volume), percent(voice.volume), voice.volume, 0f..2f, 1f, 0.05f, { onVoice(voice.copy(volume = it)) }, onDone)
+    VoiceSlider(R.string.volume, R.string.quieter, R.string.louder, percent(voice.volume), voice.volume, 0f..2f, 1f, 0.05f, { onVoice(voice.copy(volume = it)) }, onDone)
     TextButton({ all = !all }, Modifier.offset(x = (-12).dp), shape = Corners) { // its text in line with the labels
         Text(stringResource(if (all) R.string.fewer_sliders else R.string.more_sliders))
     }
@@ -200,7 +238,7 @@ private fun Sliders(voice: VoiceSettings, onVoice: (VoiceSettings) -> Unit, onDo
 
 @Composable
 fun PitchSlider(voice: VoiceSettings, onVoice: (VoiceSettings) -> Unit, onDone: () -> Unit) =
-    VoiceSlider(stringResource(R.string.pitch), shown(voice.pitch, voice), voice.pitch, -12f..12f, 0f, 0.5f, { onVoice(voice.copy(pitch = it)) }, onDone)
+    VoiceSlider(R.string.pitch, R.string.lower, R.string.higher, shown(voice.pitch, voice), voice.pitch, -12f..12f, 0f, 0.5f, { onVoice(voice.copy(pitch = it)) }, onDone)
 
 /** A voice with an aim finds its own pitch and tone, and the slider adds to that. */
 @Composable
@@ -219,6 +257,8 @@ private class States : PreviewParameterProvider<UiState> {
     private val mine = listOf(Preset("Old man", VoiceSettings(pitch = -6f)))
     private val connected = EngineState.entries.map { UiState(Saved(on = true, mine = mine), engine = it, callApp = "WhatsApp") }
     override val values = connected.asSequence() + sequenceOf(
+        UiState(engine = EngineState.READY, detail = RECORDED),
+        UiState(engine = EngineState.READY, detail = UNHEARD),
         UiState(),
         UiState(needs = listOf(Need.INSTALL_SHIZUKU, Need.ALLOW_ALERTS, Need.ALLOW_BACKGROUND)),
         UiState(Saved(on = true, apps = emptySet()), listOf(Need.ALLOW_SHIZUKU)),

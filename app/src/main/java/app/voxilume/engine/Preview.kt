@@ -13,45 +13,76 @@ import app.voxilume.voice.RATE
 import app.voxilume.voice.VoiceChain
 import app.voxilume.voice.VoiceSettings
 import kotlin.concurrent.thread
+import kotlin.math.abs
 
 private const val SECONDS = 5
-private const val ROUNDS = 12 // about a minute, then it stops by itself
+private const val ROUNDS = 3 // after the last change; then it is quiet until the next one
+private const val PAUSE = 40 // blocks between two rounds; pushes the last words out of the chain and the track
 
 /**
- * Records 5 seconds in memory, then plays them again and again, so that voices can be compared. The recording is gone afterwards. [changed] is called
- * after every change of [state].
+ * Records 5 seconds in memory and plays them through the voice chain, again and again while the owner changes the voice, so that
+ * every change is heard at once. [changed] is called after every change of [state]. The commands are for one thread.
  */
 internal class Preview(
     private val context: Context, private val audio: AudioManager, voice: VoiceSettings, usual: Float, private val changed: () -> Unit,
 ) {
     val chain = VoiceChain(usual).apply { settings = voice }
 
-    /** Null once it is over. */
+    /** Null while it is quiet. */
     @Volatile var state: EngineState? = EngineState.PREVIEW_RECORDING
         private set
+    @Volatile private var sound = ShortArray(0)
+    @Volatile private var unheard = false
     @Volatile private var cancelled = false
+    private var left = 0 // blocks to play until it is quiet
+
+    /** What there is to play. Empty: nothing, and nothing to say about it. */
+    val detail get() = if (sound.isNotEmpty()) RECORDED else if (unheard) UNHEARD else ""
 
     init {
-        thread(name = "preview") {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-            try {
-                val sound = ShortArray(SECONDS * RATE)
-                val length = record(sound)
-                if (length > 0 && !cancelled) {
-                    state = EngineState.PREVIEW_PLAYING
-                    changed()
-                    play(sound, length)
+        start {
+            val all = ShortArray(SECONDS * RATE)
+            val spoken = trim(all, record(all))
+            synchronized(this) { // a recording that was deleted meanwhile must not come back
+                if (!cancelled) {
+                    sound = spoken
+                    unheard = spoken.isEmpty()
                 }
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "preview failed", e)
+                state = null
             }
-            state = null
-            changed()
+            play()
         }
     }
 
-    fun cancel() {
+    /** Starts, or goes on for some more rounds. */
+    @Synchronized fun play() {
+        if (sound.isEmpty() || state == EngineState.PREVIEW_RECORDING) return
+        left = ROUNDS * (sound.size / BLOCK + PAUSE)
+        cancelled = false
+        if (state == EngineState.PREVIEW_PLAYING) return
+        state = EngineState.PREVIEW_PLAYING
+        start(::loop)
+    }
+
+    /** Ends a recording for good, but keeps one that is only being played. */
+    fun stop() {
         cancelled = true
+    }
+
+    @Synchronized fun forget() {
+        cancelled = true
+        sound = ShortArray(0)
+    }
+
+    private fun start(job: () -> Unit) = thread(name = "preview") {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+        try {
+            job()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "preview failed", e)
+            state = null
+        }
+        changed()
     }
 
     private fun record(sound: ShortArray): Int {
@@ -74,7 +105,16 @@ internal class Preview(
         return length
     }
 
-    private fun play(sound: ShortArray, length: Int) {
+    /** In one step with [play], so that a change in the very last moment is not lost. */
+    @Synchronized private fun goOn(): Boolean {
+        val on = !cancelled && left-- > 0
+        if (!on) state = null
+        return on
+    }
+
+    private fun loop() {
+        changed()
+        val sound = sound
         val track = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
@@ -87,17 +127,25 @@ internal class Preview(
         try {
             track.play()
             val block = ShortArray(BLOCK)
-            // The silence at the end pushes the last words out of the chain and the track.
-            val end = (length + track.bufferSizeInFrames + (chain.delayMs + 100) * RATE / 1000) / BLOCK * BLOCK
-            for (at in 0 until ROUNDS * end step BLOCK) {
-                if (cancelled) break
-                val from = at % end
-                if (from < length) sound.copyInto(block, 0, from, from + BLOCK) else block.fill(0)
+            var at = 0
+            while (goOn()) {
+                if (at < sound.size) sound.copyInto(block, 0, at, at + BLOCK) else block.fill(0)
+                at = (at + BLOCK) % (sound.size + PAUSE * BLOCK)
                 chain.process(block)
-                if (track.write(block, 0, BLOCK) < 0) break
+                if (track.write(block, 0, BLOCK) < 0) cancelled = true
             }
         } finally {
             track.release()
         }
     }
+}
+
+/** The part of the first [length] samples with speech in it, in whole blocks, so that a change is heard at once. Empty when nobody spoke. */
+internal fun trim(sound: ShortArray, length: Int): ShortArray {
+    val peaks = IntArray(length / BLOCK) { b -> (b * BLOCK until (b + 1) * BLOCK).maxOf { abs(sound[it].toInt()) } }
+    val loudest = peaks.maxOrNull() ?: 0
+    if (loudest < 150) return ShortArray(0)
+    val first = (peaks.indexOfFirst { it > loudest / 8 } - 10).coerceAtLeast(0)
+    val last = (peaks.indexOfLast { it > loudest / 8 } + 20).coerceAtMost(peaks.size)
+    return sound.copyOfRange(first * BLOCK, last * BLOCK)
 }
