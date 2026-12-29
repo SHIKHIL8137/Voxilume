@@ -57,6 +57,7 @@
     <string name="cancel">Cancel</string>
     <string name="hear">Hear it while you change it</string>
     <string name="hear_start">Say one sentence. Then tap a voice or move a slider, and you hear it at once.</string>
+    <string name="hear_setup">You can try this when the setup above is finished.</string>
     <string name="hear_recording">Speak now, as you do in a call.</string>
     <string name="hear_change">Tap a voice or move a slider. You hear every change at once.</string>
     <string name="hear_unheard">Nothing was heard. Speak a little louder and try again.</string>
@@ -149,13 +150,13 @@
     <!-- Setup -->
     <string name="setup">Setup</string>
     <string name="developer">Turn on developer options</string>
-    <string name="developer_why">Android needs this before an app may change your voice in calls. Find \"Build number\", often under \"Software information\", and tap it 7 times.</string>
+    <string name="developer_why">Without them Android lets no app change your voice in calls, so leave them on. Find \"Build number\", often under \"Software information\", and tap it 7 times.</string>
     <string name="developer_do">Open About phone</string>
     <string name="wifi">Connect to Wi-Fi</string>
     <string name="wifi_why">Voxilume needs it for a few seconds, once now and once after each restart of the phone. Calls work without it.</string>
     <string name="wifi_do">Open Wi-Fi</string>
     <string name="pair">Connect Voxilume to your phone</string>
-    <string name="pair_why">Android lets no normal app change a call. This step allows Voxilume to, and you do it only once.\n\n1. Switch on \"Wireless debugging\". If Android asks, tick \"Always allow on this network\". Then tap the name of the switch.\n2. Tap \"Pair device with pairing code\" and leave that window open.\n3. Type the 6 digits into the message from Voxilume. No message? Swipe down from the top.</string>
+    <string name="pair_why">Android lets no normal app change a call. This step allows Voxilume to, and you do it only once.\n\n1. Switch on \"Wireless debugging\". If Android asks, tick \"Always allow on this network\". Then tap the name of the switch.\n2. Tap \"Pair device with pairing code\" and leave that window open.\n3. Type the 6 digits into the message from Voxilume. No message? Swipe down from the top.\n\nLeave the developer options on afterwards. If you turn them off, Voxilume stops.</string>
     <string name="pair_do">Start</string>
     <string name="debugging">Let Voxilume start</string>
     <string name="debugging_why">Switch on \"Wireless debugging\". Android wants you to do this yourself here. If it asks, tick \"Always allow on this network\". On some phones this is needed after each restart.</string>
