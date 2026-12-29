@@ -6,7 +6,7 @@ The name joins *vox*, Latin for voice, and *lume*, light: the voice comes in pla
 
 Needs Android 13 or newer (64-bit), and Wi-Fi for a few seconds after each restart of the phone. It does not need root or any helper app.
 
-Version 1.4.0. It installs from an APK file.
+Version 1.4.0. **[Download the APK](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk)**, always the newest release.
 
 - [What it does](#what-it-does)
 - [Set up once](#set-up-once)
@@ -31,8 +31,9 @@ Version 1.4.0. It installs from an APK file.
 
 ## Set up once
 
-1. Install the app from a PC: `adb install app-release.apk`
+1. Open the [download link](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk) on the phone, then open the file. Android asks once whether your browser may install apps; allow it.
 2. Open **Voxilume**, read the two welcome screens and tap **I agree**, then follow the steps it shows: allow notifications, turn on developer options, connect to Wi-Fi, pair once with a code, allow the pop-up, allow use in the background.
+   If Android says "Restricted setting" at the pop-up: open the phone's settings for the app Voxilume, tap ⋮ at the top right, then **Allow restricted settings**, and try again. Android does this for apps that do not come from a store.
 3. Some phones have their own battery settings on top: choose "No restrictions" there for Voxilume, and allow it to start by itself (autostart).
 4. Tap the gear, then **Change my voice in**, and choose your apps.
 5. Add the tile: pull down Quick Settings, tap edit, drag "Voxilume" up.
@@ -178,6 +179,8 @@ Run from Git Bash. `build.sh` keeps tools and caches on drive D: and refuses to 
 ./build.sh :app:assembleRelease                      signed APK in app/build/outputs/apk/release
 ./build.sh :app:bundleRelease                        signed bundle for Google Play in app/build/outputs/bundle/release
 ```
+
+To publish a version: merge `dev` into `main`, build the release from `main`, and attach the file to a GitHub release with the tag `v` + version. Name the file `Voxilume.apk`; the download links depend on that name.
 
 The signing key is not part of the project (`app/build.gradle.kts` says where it is looked for). Without it, only test builds are possible.
 
