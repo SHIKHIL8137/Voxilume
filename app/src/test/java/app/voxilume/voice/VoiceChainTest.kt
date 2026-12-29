@@ -52,10 +52,11 @@ class VoiceChainTest {
         }
     }
 
-    @Test fun `neutral settings pass the voice through`() {
-        val x = speech(10, -20)
+    @Test fun `neutral settings only make the voice clearer`() {
+        val said = speech(10, -20)
+        val x = Effects().let { e -> said.copyOf().through { e.process(it, VoiceSettings()) } }
         val chain = VoiceChain()
-        val out = chain.run(x)
+        val out = chain.run(said)
         val delay = chain.delayMs * RATE / 1000
         var both = 0.0; var a = 0.0; var b = 0.0
         for (i in 5 * RATE until x.size) {
@@ -73,20 +74,28 @@ class VoiceChainTest {
             val word = loudness(out, chain.delayMs * 16, 10..39)
             val pause = loudness(out, chain.delayMs * 16, 60..67) // a pulse of the next word may come half a period early
             println("${p.name}: words $word dB, pauses $pause dB")
-            assertEquals(p.name, -20.0, word, 3.0)
+            assertEquals(p.name, -16.0, word, 3.0)
             assertTrue("${p.name}: words $word dB, pauses $pause dB", word - pause > 20)
         }
     }
 
+    /** What the effects do to a tone, in dB. */
+    private fun gain(hz: Int, bright: Float = 0f): Double {
+        val x = FloatArray(RATE) { (3277 * sin(2 * PI * hz * it / RATE)).toFloat() }
+        val y = Effects().let { e -> x.through { e.process(it, VoiceSettings(bright = bright)) } }
+        return db(rms(y, RATE / 2)) - db(rms(x, RATE / 2))
+    }
+
+    @Test fun `consonants stand out and the body of the voice stays`() {
+        assertEquals(5.0, gain(2600), 1.0)
+        for (hz in listOf(150, 300, 500)) assertEquals("$hz Hz", 0.0, gain(hz), 1.0)
+        assertTrue("${gain(7000)} dB of hiss", gain(7000) < 1)
+    }
+
     @Test fun `brightness changes the high sounds only`() {
-        fun gain(hz: Int, bright: Float): Double {
-            val x = FloatArray(RATE) { (3277 * sin(2 * PI * hz * it / RATE)).toFloat() }
-            val y = Effects().let { e -> x.through { e.process(it, VoiceSettings(bright = bright)) } }
-            return db(rms(y, RATE / 2)) - db(rms(x, RATE / 2))
-        }
         for (b in listOf(-6f, 6f)) {
-            assertEquals(b.toDouble(), gain(6000, b), 1.0)
-            assertEquals(0.0, gain(500, b), 0.5)
+            assertEquals(b.toDouble(), gain(6000, b) - gain(6000), 1.5)
+            assertEquals(0.0, gain(500, b) - gain(500), 0.5)
         }
     }
 

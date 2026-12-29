@@ -49,8 +49,8 @@ internal class Leveler {
     }
 
     private companion object {
-        const val TARGET = 3277f // -20 dB
-        const val MAX_GAIN = 5.6f // +15 dB
+        const val TARGET = 5193f // -16 dB
+        const val MAX_GAIN = 9f // +19 dB
         const val PEAK = 29000f // -1 dB
         const val PAUSE = 0.3f // -10 dB between words, so the gain does not lift the hiss
     }
