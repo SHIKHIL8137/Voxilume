@@ -127,7 +127,7 @@
     <string name="fair_use">Use it fairly</string>
     <string name="fair_use_text">Do not deceive, threaten or trouble anybody with a changed voice, and do not pose as a real person. That can be a crime.</string>
     <string name="promise_offline">No server, no account</string>
-    <string name="promise_offline_text">No ads, no tracking, and nothing about you leaves your phone. Voxilume has Android\'s internet permission for one thing only: to talk to the debugging service inside your own phone, which starts the voice engine.</string>
+    <string name="promise_offline_text">No ads, no tracking, and nothing about you leaves your phone. Voxilume has Android\'s internet permission for one thing only: to talk to the part of your own phone that starts the voice engine.</string>
     <string name="promise_memory">Nothing is saved</string>
     <string name="promise_memory_text">Calls are changed as you speak and never recorded. A test recording stays in the memory of your phone and is gone when you leave the app or a call starts.</string>
     <string name="promise_mute">Muted if something breaks</string>
@@ -135,7 +135,7 @@
     <string name="promise_apps">Only in the apps you choose</string>
     <string name="promise_apps_text">Your voice changes only during calls in these apps. When any call starts, Voxilume opens the mic until it knows which app is calling, and lets go if you did not choose it. Voice messages and all other apps keep your real voice.</string>
     <string name="promise_rights">Why it needs extra rights</string>
-    <string name="promise_rights_text">Android lets no normal app change a call. By pairing, you give Voxilume the rights that a computer on USB has. The mic is used with these rights too, so Android does not ask you about the mic separately. To take them back, uninstall Voxilume. You can then also turn off USB debugging.</string>
+    <string name="promise_rights_text">Android lets no normal app change a call. By pairing, you give Voxilume the rights that a computer on USB has. The mic is used with these rights too, so Android does not ask you about the mic separately. For this, USB debugging stays on, and your phone no longer forgets computers you have allowed. To take the rights back, uninstall Voxilume. You can then turn off USB debugging and \"Disable adb authorization timeout\" in the developer options.</string>
 
     <!-- Apps -->
     <string name="apps">Apps</string>
@@ -155,10 +155,10 @@
     <string name="wifi_why">Voxilume needs it for a few seconds, once now and once after each restart of the phone. Calls work without it.</string>
     <string name="wifi_do">Open Wi-Fi</string>
     <string name="pair">Connect Voxilume to your phone</string>
-    <string name="pair_why">Only once:\n1. Turn on \"Wireless debugging\". When Android asks, tick \"Always allow on this network\". Then tap the name Wireless debugging.\n2. Tap \"Pair device with pairing code\". Leave that window open.\n3. Type its 6 digits into the message from Voxilume. No message? Swipe down from the top.\n\nVoxilume then turns Wireless debugging off again. It keeps \"USB debugging\" on, because the voice engine needs it, and turns on \"Disable adb authorization timeout\", so that your phone does not forget this pairing. The same then holds for computers you have allowed.</string>
+    <string name="pair_why">Android lets no normal app change a call. This step allows Voxilume to, and you do it only once.\n\n1. Switch on \"Wireless debugging\". If Android asks, tick \"Always allow on this network\". Then tap the name of the switch.\n2. Tap \"Pair device with pairing code\" and leave that window open.\n3. Type the 6 digits into the message from Voxilume. No message? Swipe down from the top.</string>
     <string name="pair_do">Start</string>
-    <string name="debugging">Turn on Wireless debugging</string>
-    <string name="debugging_why">Android wants you to do this yourself here. When it asks, tick \"Always allow on this network\". On some phones this is needed after each restart.</string>
+    <string name="debugging">Let Voxilume start</string>
+    <string name="debugging_why">Switch on \"Wireless debugging\". Android wants you to do this yourself here. If it asks, tick \"Always allow on this network\". On some phones this is needed after each restart.</string>
     <string name="code_ask">Type the pairing code</string>
     <string name="code_ask_why">The 6 digits in the window on your screen</string>
     <string name="code_type">Type code</string>

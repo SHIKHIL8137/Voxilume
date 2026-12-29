@@ -6,7 +6,7 @@ The name joins *vox*, Latin for voice, and *lume*, light: the voice comes in pla
 
 Needs Android 13 or newer (64-bit), and Wi-Fi for a few seconds after each restart of the phone. It does not need root or any helper app.
 
-Version 1.4.0. **[Download the APK](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk)**, always the newest release.
+Version 1.4.1. **[Download the APK](https://github.com/SHIKHIL8137/Voxilume/releases/latest/download/Voxilume.apk)**, always the newest release.
 
 - [What it does](#what-it-does)
 - [Set up once](#set-up-once)
