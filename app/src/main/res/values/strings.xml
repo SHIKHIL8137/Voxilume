@@ -12,7 +12,7 @@
     <string name="status_call_changed">In a call with %1$s. Changed voice</string>
     <string name="status_problem">Problem. Your mic is muted</string>
     <string name="status_recording">Recording. Speak now</string>
-    <string name="status_playing">Playing. Tap a voice to compare</string>
+    <string name="status_playing">This is how you sound</string>
     <string name="some_app">an app</string>
 
     <!-- State: tile -->
@@ -55,8 +55,14 @@
     <string name="name_refused">Type a name you have not used yet</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="record_and_listen">Record 5 s and compare voices</string>
-
+    <string name="hear">Hear it while you change it</string>
+    <string name="hear_start">Say one sentence. Then tap a voice or move a slider, and you hear it at once.</string>
+    <string name="hear_recording">Speak now, as you do in a call.</string>
+    <string name="hear_change">Tap a voice or move a slider. You hear every change at once.</string>
+    <string name="hear_unheard">Nothing was heard. Speak a little louder and try again.</string>
+    <string name="speak">Speak for 5 seconds</string>
+    <string name="speak_again">Speak again</string>
+    <string name="listen">Listen</string>
     <string name="stop">Stop</string>
     <string name="auto">Auto</string>
     <string name="auto_and">Auto %1$s</string>
@@ -64,6 +70,21 @@
     <string name="breath">Breath</string>
     <string name="lively">Liveliness</string>
     <string name="shake">Tremble</string>
+    <string name="lower">Lower</string>
+    <string name="higher">Higher</string>
+    <string name="thicker">Thicker</string>
+    <string name="thinner">Thinner</string>
+    <string name="muffled">Muffled</string>
+    <string name="clear">Clear</string>
+    <string name="firm">Firm</string>
+    <string name="airy">Airy</string>
+    <string name="flat">Flat</string>
+    <string name="lively_end">Lively</string>
+    <string name="steady">Steady</string>
+    <string name="shaky">Shaky</string>
+    <string name="human">Human</string>
+    <string name="quieter">Quieter</string>
+    <string name="louder">Louder</string>
     <string name="more_sliders">More sliders</string>
     <string name="fewer_sliders">Fewer sliders</string>
 
@@ -105,16 +126,16 @@
     <string name="consent">Voxilume uses the sound of your microphone to change your voice live during calls, even when Voxilume is closed. Only the calling apps you choose get that sound.</string>
     <string name="fair_use">Use it fairly</string>
     <string name="fair_use_text">Do not deceive, threaten or trouble anybody with a changed voice, and do not pose as a real person. That can be a crime.</string>
-    <string name="promise_offline">No internet, no account</string>
-    <string name="promise_offline_text">Voxilume has no internet permission, no ads and no tracking. The part that runs through Shizuku has nothing in it that connects to the internet.</string>
+    <string name="promise_offline">No server, no account</string>
+    <string name="promise_offline_text">No ads, no tracking, and nothing about you leaves your phone. Voxilume has Android\'s internet permission for one thing only: to talk to the debugging service inside your own phone, which starts the voice engine.</string>
     <string name="promise_memory">Nothing is saved</string>
-    <string name="promise_memory_text">Calls are changed as you speak and never recorded. A test recording is gone when you stop it.</string>
+    <string name="promise_memory_text">Calls are changed as you speak and never recorded. A test recording stays in the memory of your phone and is gone when you leave the app or a call starts.</string>
     <string name="promise_mute">Muted if something breaks</string>
     <string name="promise_mute_text">If the changed voice stops in a call, Voxilume tries to bring it back for about 2 seconds, then mutes your mic. In that time, and for a moment when a call starts, your real voice may be heard.</string>
     <string name="promise_apps">Only in the apps you choose</string>
     <string name="promise_apps_text">Your voice changes only during calls in these apps. When any call starts, Voxilume opens the mic until it knows which app is calling, and lets go if you did not choose it. Voice messages and all other apps keep your real voice.</string>
-    <string name="promise_shizuku">Why it needs Shizuku</string>
-    <string name="promise_shizuku_text">Android lets no normal app change a call. Shizuku gives Voxilume the extra rights that a computer on USB has, and only after you allow it. The mic is used with these rights too, so Android does not ask you about the mic separately.</string>
+    <string name="promise_rights">Why it needs extra rights</string>
+    <string name="promise_rights_text">Android lets no normal app change a call. By pairing, you give Voxilume the rights that a computer on USB has. The mic is used with these rights too, so Android does not ask you about the mic separately. To take them back, uninstall Voxilume. You can then also turn off USB debugging.</string>
 
     <!-- Apps -->
     <string name="apps">Apps</string>
@@ -127,18 +148,30 @@
 
     <!-- Setup -->
     <string name="setup">Setup</string>
-    <string name="install_shizuku">Install Shizuku</string>
-    <string name="install_shizuku_why">A free helper app from Google Play. Voxilume needs its newest version.</string>
-    <string name="install_shizuku_do">Open page</string>
-    <string name="start_shizuku">Start Shizuku</string>
-    <string name="start_shizuku_why">Follow its steps, then come back. Needed again after the phone restarts.</string>
-    <string name="start_shizuku_do">Open Shizuku</string>
-    <string name="allow_shizuku">Allow Voxilume in Shizuku</string>
-    <string name="allow_shizuku_why">Lets Voxilume send your new voice into calls.</string>
+    <string name="developer">Turn on developer options</string>
+    <string name="developer_why">Android needs this before an app may change your voice in calls. Find \"Build number\", often under \"Software information\", and tap it 7 times.</string>
+    <string name="developer_do">Open About phone</string>
+    <string name="wifi">Connect to Wi-Fi</string>
+    <string name="wifi_why">Voxilume needs it for a few seconds, once now and once after each restart of the phone. Calls work without it.</string>
+    <string name="wifi_do">Open Wi-Fi</string>
+    <string name="pair">Connect Voxilume to your phone</string>
+    <string name="pair_why">Only once:\n1. Turn on \"Wireless debugging\". When Android asks, tick \"Always allow on this network\". Then tap the name Wireless debugging.\n2. Tap \"Pair device with pairing code\". Leave that window open.\n3. Type its 6 digits into the message from Voxilume. No message? Swipe down from the top.\n\nVoxilume then turns Wireless debugging off again. It keeps \"USB debugging\" on, because the voice engine needs it, and turns on \"Disable adb authorization timeout\", so that your phone does not forget this pairing. The same then holds for computers you have allowed.</string>
+    <string name="pair_do">Start</string>
+    <string name="debugging">Turn on Wireless debugging</string>
+    <string name="debugging_why">Android wants you to do this yourself here. When it asks, tick \"Always allow on this network\". On some phones this is needed after each restart.</string>
+    <string name="code_ask">Type the pairing code</string>
+    <string name="code_ask_why">The 6 digits in the window on your screen</string>
+    <string name="code_type">Type code</string>
+    <string name="code_digits">6 digits</string>
+    <string name="code_checking">Connecting</string>
+    <string name="code_right">Connected</string>
+    <string name="code_right_why">Tap here to go back to Voxilume.</string>
+    <string name="code_wrong">That code did not work</string>
+    <string name="code_wrong_why">Tap \"Pair device with pairing code\" again.</string>
     <string name="allow_alerts">Allow notifications</string>
     <string name="allow_alerts_why">Gives you a switch during calls and warns you when your mic is muted.</string>
     <string name="allow_background">Allow use in the background</string>
-    <string name="allow_background_why">Stops the phone from closing Voxilume in a call. In the list, choose \"Don\'t optimise\" for Voxilume and for Shizuku.</string>
+    <string name="allow_background_why">Stops the phone from closing Voxilume in a call. In the list, choose \"Don\'t optimise\" for Voxilume.</string>
     <string name="allow_background_do">Open list</string>
     <string name="allow_popup">Allow the pop-up</string>
     <string name="allow_popup_why">Puts a small voice switch on the screen while you talk. In the list, tap Voxilume and switch it on. You can do without it: see Settings.</string>

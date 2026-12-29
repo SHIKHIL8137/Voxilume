@@ -66,7 +66,7 @@ class PitchShifterTest {
     }
 
     @Test fun `a voice with an aim comes out alike for every speaker`() {
-        for (own in listOf(105.0, 130.0, 210.0)) for (aim in listOf(205f, 110f)) {
+        for (own in listOf(90.0, 105.0, 130.0, 210.0)) for (aim in listOf(320f, 265f, 205f, 110f)) {
             val out = shift(voice(4 * RATE) { own }, VoiceSettings(aim = aim))
             assertEquals("$own to $aim", aim.toDouble(), pitchOf(out, 3 * RATE), aim * 0.03)
             val soon = shift(voice(RATE) { own }, VoiceSettings(aim = aim))
@@ -74,6 +74,14 @@ class PitchShifterTest {
         }
         val man = shift(voice(4 * RATE) { 115.0 }, VoiceSettings(aim = 205f)) // the resonance follows the pitch, but less
         assertEquals(1.19, resonanceOf(man) / resonanceOf(voice), 0.08)
+    }
+
+    @Test fun `s and sh move half as far as the vowels`() {
+        val random = Random(1).asJavaRandom()
+        val hiss = FloatArray(2 * RATE) { (random.nextGaussian() * 1000).toFloat() }
+        for (low in List(2) { Biquad(2000f, high = false) }) for (i in hiss.indices) hiss[i] = low.next(hiss[i])
+        fun FloatArray.turns() = (RATE until size - 1).count { this[it] > 0 != this[it + 1] > 0 }.toDouble() // follows the height of a hiss
+        assertEquals(2.0.pow(3 / 12.0), shift(hiss, VoiceSettings(tone = 6f)).turns() / hiss.turns(), 0.05)
     }
 
     @Test fun `a lively voice moves more and a flat one less`() {

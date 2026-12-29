@@ -18,7 +18,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
-import kotlin.system.exitProcess
 
 /** Calls flip out of call mode briefly while they connect. */
 private const val CALL_GAP_MS = 1500L
@@ -27,25 +26,10 @@ private const val CALL_GAP_MS = 1500L
 private const val PATIENCE_MS = 3000L
 
 /**
- * Only the app may use the engine; Shizuku, which shares our own uid, may end it. Binder's own questions stay open to all: Shizuku
- * asks for our name before it ends us, and an engine it cannot end would stay in the owner's calls after an uninstall.
+ * Decides and does everything in calls. Only the app may use it. Everything runs on one worker thread; binder calls only leave work
+ * there, so the app never waits for a route. [context] is that of the ADB shell.
  */
-internal fun mayCall(code: Int, caller: Int, app: Int, own: Int) =
-    caller == app || code !in IBinder.FIRST_CALL_TRANSACTION..IBinder.LAST_CALL_TRANSACTION ||
-        code == IBinder.FIRST_CALL_TRANSACTION + 16777114 && caller == own
-
-/**
- * Started by Shizuku with ADB-shell rights, and lives on when the app dies. Everything runs on one worker thread; binder calls only
- * leave work there, so the app never waits for a route.
- */
-class EngineService(app: Context) : IEngine.Stub() {
-    private val appUid = app.applicationInfo.uid
-    private val context = try {
-        shellContext()
-    } catch (e: Exception) { // Shizuku would hide the reason
-        Log.e(TAG, "no shell identity", e)
-        throw e
-    }
+class EngineService(private val context: Context, private val appUid: Int) : IEngine.Stub() {
     private val audio = audioManager(context)
 
     /** Exists while the mic is muted by us. Android keeps a mute when its owner is killed, so the next engine has to know. */
@@ -56,14 +40,6 @@ class EngineService(app: Context) : IEngine.Stub() {
     private val lock = ReentrantLock()
     @Volatile private var closed = false
     private val tick = Runnable { lock.withLock { if (!closed) look() } }
-
-    /** Shizuku does not end us when the app is uninstalled, and nothing with these rights may stay behind. */
-    private val uninstalled = object : Runnable {
-        override fun run() {
-            if (context.packageManager.getPackagesForUid(appUid) == null) destroy()
-            worker.postDelayed(this, 60_000)
-        }
-    }
 
     // Everything below belongs to the worker.
     private val logic = CallLogic(muted)
@@ -87,22 +63,25 @@ class EngineService(app: Context) : IEngine.Stub() {
         Runtime.getRuntime().addShutdownHook(thread(start = false) { shutDown() })
         audio.addOnModeChangedListener({ worker.post(it) }) { tick.run() }
         worker.post(tick)
-        worker.postDelayed(uninstalled, 60_000)
         Log.i(TAG, "engine started, uid ${Process.myUid()}, app $appUid, mute left behind: $muted")
     }
 
-    // ---- called by the app, and destroy by Shizuku, which has our own uid
+    // ---- called by the app
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         val caller = getCallingUid()
-        if (!mayCall(code, caller, appUid, Process.myUid())) throw SecurityException("not for uid $caller")
+        if (caller != appUid) throw SecurityException("not for uid $caller")
         return super.onTransact(code, data, reply, flags)
     }
 
     override fun configure(uids: IntArray?, on: Boolean, voice: FloatArray?) = work {
+        val before = this.voice
         this.voice = VoiceSettings.from(voice ?: floatArrayOf())
         pump?.chain?.settings = this.voice
-        preview?.chain?.settings = this.voice
+        preview?.let {
+            it.chain.settings = this.voice
+            if (this.voice != before) it.play()
+        }
 
         val chosen = uids?.toSet().orEmpty()
         if (chosen == this.uids && on == this.on) return@work
@@ -115,6 +94,11 @@ class EngineService(app: Context) : IEngine.Stub() {
 
     override fun listen(listener: IEngineListener?) = work {
         this.listener = listener
+        try {
+            listener?.asBinder()?.linkToDeath({ work { forget() } }, 0) // nobody could delete the test recording any more
+        } catch (_: RemoteException) {
+            forget()
+        }
         sent = null
         report()
     }
@@ -126,14 +110,25 @@ class EngineService(app: Context) : IEngine.Stub() {
         }
     }
 
-    override fun preview(on: Boolean) = work {
-        if (!on) preview?.cancel()
-        if (!on || preview != null || logic.state != EngineState.READY || audio.mode != AudioManager.MODE_NORMAL) return@work
-        preview = Preview(context, audio, voice, usual) { worker.post(tick) }
+    override fun test(what: Int) = work {
+        val free = logic.state == EngineState.READY && audio.mode == AudioManager.MODE_NORMAL
+        when (Test.entries.getOrNull(what)) {
+            Test.RECORD -> if (free) {
+                forget()
+                preview = Preview(context, audio, voice, usual) { worker.post(tick) }
+            }
+            Test.PLAY -> preview?.play()
+            Test.STOP -> preview?.stop()
+            Test.FORGET -> forget()
+            null -> {}
+        }
         look()
     }
 
-    override fun destroy() = exitProcess(0) // runs shutDown
+    private fun forget() {
+        preview?.forget()
+        preview = null
+    }
 
     private fun work(job: () -> Unit) {
         worker.post { lock.withLock { if (!closed) job() } }
@@ -145,7 +140,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         worker.removeCallbacks(tick)
         val inCall = inCall()
         if (inCall) worker.postDelayed(tick, if (on) 20 else 500) // otherwise the mode listener wakes us
-        if (preview?.state == null) preview = null
+        preview?.let { if (it.state == null && it.detail.isEmpty()) preview = null }
         // Until the app has told us, "off" would be a guess, and it could end a mute that protects the owner.
         if (inCall && uids == null) return
 
@@ -164,10 +159,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         val before = now - lastCallMode < CALL_GAP_MS
         // A second call that rings takes over the mode while the first one goes on.
         if (mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE && before) lastCallMode = now
-        if (mode != AudioManager.MODE_NORMAL && preview != null) {
-            preview?.cancel()
-            preview = null
-        }
+        if (mode != AudioManager.MODE_NORMAL) forget()
         return now - lastCallMode < CALL_GAP_MS
     }
 
@@ -249,6 +241,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         val detail = when (state) {
             EngineState.PROBLEM -> if (pump?.mic?.dead == true) "mic" else "route"
             EngineState.CONNECTING -> if (logic.exposed) EXPOSED else ""
+            EngineState.READY -> preview?.detail.orEmpty()
             else -> ""
         }
         val now = Report(state, callUid, detail)
@@ -269,7 +262,7 @@ class EngineService(app: Context) : IEngine.Stub() {
         closed = true
         lock.tryLock(1, TimeUnit.SECONDS)
         try {
-            preview?.cancel()
+            preview?.forget()
             releaseRoute()
         } finally {
             if (muted) unmute() // last, so that the app has the least time to wait before it mutes again

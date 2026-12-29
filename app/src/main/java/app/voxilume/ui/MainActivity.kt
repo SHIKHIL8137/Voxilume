@@ -1,5 +1,6 @@
 package app.voxilume.ui
 
+import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,6 +20,7 @@ import app.voxilume.control.AppInfo
 import app.voxilume.control.Controller
 import app.voxilume.control.Need
 import app.voxilume.control.VoiceService
+import app.voxilume.engine.Test
 
 class MainActivity : ComponentActivity() {
     private val controller by lazy { Controller.get(this) }
@@ -26,18 +28,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        volumeControlStream = AudioManager.STREAM_MUSIC // the volume keys are for the test recording, also while it is quiet
         setContent { VoiceTheme { Screens() } }
     }
 
     override fun onResume() {
         super.onResume()
-        controller.refresh() // the owner may come back from Shizuku or the phone's settings
+        controller.refresh() // the owner may come back from the phone's settings
         VoiceService.startIfNeeded(this)
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) controller.preview(false) // only this screen has the button that stops it
+        if (!isChangingConfigurations) controller.test(Test.FORGET) // promised on the privacy page
     }
 
     @Composable
@@ -59,7 +62,7 @@ class MainActivity : ComponentActivity() {
                 onVoiceDone = controller::saveVoice,
                 onSave = controller::savePreset,
                 onDelete = controller::deletePreset,
-                onPreview = controller::preview,
+                onTest = controller::test,
                 onRetry = controller::retry,
                 onRealVoice = controller::useRealVoice,
                 onFix = { controller.fix(it, this) },

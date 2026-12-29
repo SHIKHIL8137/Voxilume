@@ -12,6 +12,8 @@ data class UiState(
     val engine: EngineState? = null,
     /** Not connected yet, but on its way. */
     val starting: Boolean = false,
+    /** Between "Start" in the pairing step and the end of it. */
+    val pairing: Boolean = false,
     val callApp: String? = null,
     /** The call is in an app the owner chose, so the switch has an effect on it. */
     val chosenCall: Boolean = false,
@@ -39,7 +41,7 @@ val UiState.status: Status
     get() = when (engine) {
         null -> when {
             muted -> Status.PROBLEM
-            needs.any { it in SHIZUKU_NEEDS } -> Status.SETUP
+            needs.any { it in ENGINE_NEEDS } -> Status.SETUP
             starting -> Status.STARTING
             else -> Status.OFFLINE
         }

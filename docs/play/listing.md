@@ -15,13 +15,13 @@ Change your voice live during calls. Works on your phone, no account, no ads.
 Pick a voice, make a call, and that is how you sound. Voxilume changes your voice while you speak, in the calling apps you choose.
 
 BEFORE YOU INSTALL
-Voxilume needs Shizuku, a free helper app from Google Play, and Android 13 or newer. Setting it up once takes a few minutes, and Shizuku has to be started again after the phone restarts. Voxilume shows you each step. Normal SIM calls are not supported.
+Voxilume needs Android 13 or newer and no other app. Setting it up once takes a few minutes: you turn on Android's developer options and pair Voxilume with your phone's own Wireless debugging. Voxilume shows you each step. After the phone restarts it needs Wi-Fi for a few seconds. Normal SIM calls are not supported.
 
 VOICES
-• Human voices: Younger, Woman, Man, Older, Soft and Deep. They adjust to how you speak.
+• Human voices: Younger, Woman, Man, Young woman, Young man, Child, Baby, Old woman, Older, Soft and Deep. They adjust to how you speak.
 • Effects: Robot and Radio.
 • Your own: change pitch, tone, brightness, breath and more, then save the voice under a name.
-• Record 5 seconds and compare all voices before you call.
+• Hear every change at once: say one sentence, then move the sliders while it repeats.
 
 DURING A CALL
 • A small pop-up lets you switch the changed voice on or off and pick another voice. Move it where you like, or hide it.
@@ -30,7 +30,7 @@ DURING A CALL
 • If something breaks, your mic is muted after about 2 seconds and Voxilume tells you. Until then, and for a moment at the start of a call, your real voice may be heard.
 
 YOUR PRIVACY
-• Your voice is changed on your phone. Voxilume has no internet permission.
+• Your voice is changed on your phone. Voxilume connects to no server; it uses Android's internet permission only to talk to your own phone.
 • Calls are never recorded or saved.
 • No account, no ads, no tracking.
 
