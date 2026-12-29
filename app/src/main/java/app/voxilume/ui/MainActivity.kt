@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        controller.refresh() // the owner may come back from Shizuku or the phone's settings
+        controller.refresh() // the owner may come back from the phone's settings
         VoiceService.startIfNeeded(this)
     }
 

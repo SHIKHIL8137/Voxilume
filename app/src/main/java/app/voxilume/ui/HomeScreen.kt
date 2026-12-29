@@ -260,9 +260,9 @@ private class States : PreviewParameterProvider<UiState> {
         UiState(engine = EngineState.READY, detail = RECORDED),
         UiState(engine = EngineState.READY, detail = UNHEARD),
         UiState(),
-        UiState(needs = listOf(Need.INSTALL_SHIZUKU, Need.ALLOW_ALERTS, Need.ALLOW_BACKGROUND)),
-        UiState(Saved(on = true, apps = emptySet()), listOf(Need.ALLOW_SHIZUKU)),
-        UiState(Saved(on = true), listOf(Need.START_SHIZUKU), muted = true),
+        UiState(needs = listOf(Need.PAIR, Need.ALLOW_ALERTS, Need.ALLOW_BACKGROUND)),
+        UiState(Saved(on = true, apps = emptySet()), listOf(Need.DEVELOPER)),
+        UiState(Saved(on = true), listOf(Need.WIFI), muted = true),
     )
 }
 

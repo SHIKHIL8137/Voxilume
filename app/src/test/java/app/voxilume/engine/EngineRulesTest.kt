@@ -2,28 +2,9 @@ package app.voxilume.engine
 
 import app.voxilume.voice.BLOCK
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EngineRulesTest {
-    private val app = 10500
-    private val shell = 2000
-    private val name = 0x5f4e5446 // IBinder.INTERFACE_TRANSACTION, asked by Shizuku before it ends us
-    private val destroy = 1 + 16777114
-    private val configure = 1 + 1
-
-    @Test fun `Shizuku can ask for our name and end us, but nothing else`() {
-        assertTrue(mayCall(name, shell, app, shell))
-        assertTrue(mayCall(destroy, shell, app, shell))
-        assertFalse(mayCall(configure, shell, app, shell))
-    }
-
-    @Test fun `only our app may use the engine`() {
-        assertTrue(mayCall(configure, app, app, shell))
-        for (code in listOf(configure, destroy)) assertFalse(mayCall(code, 10999, app, shell))
-    }
-
     /** Hands out [waiting] samples, numbered from 1, in pieces of at most [piece]. */
     private fun newestOf(waiting: Int, piece: Int = 160): List<Int> {
         val block = ShortArray(160)

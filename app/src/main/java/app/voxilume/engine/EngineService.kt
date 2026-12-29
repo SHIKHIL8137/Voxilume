@@ -18,7 +18,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
-import kotlin.system.exitProcess
 
 /** Calls flip out of call mode briefly while they connect. */
 private const val CALL_GAP_MS = 1500L
@@ -27,25 +26,10 @@ private const val CALL_GAP_MS = 1500L
 private const val PATIENCE_MS = 3000L
 
 /**
- * Only the app may use the engine; Shizuku, which shares our own uid, may end it. Binder's own questions stay open to all: Shizuku
- * asks for our name before it ends us, and an engine it cannot end would stay in the owner's calls after an uninstall.
+ * Decides and does everything in calls. Only the app may use it. Everything runs on one worker thread; binder calls only leave work
+ * there, so the app never waits for a route. [context] is that of the ADB shell.
  */
-internal fun mayCall(code: Int, caller: Int, app: Int, own: Int) =
-    caller == app || code !in IBinder.FIRST_CALL_TRANSACTION..IBinder.LAST_CALL_TRANSACTION ||
-        code == IBinder.FIRST_CALL_TRANSACTION + 16777114 && caller == own
-
-/**
- * Started by Shizuku with ADB-shell rights, and lives on when the app dies. Everything runs on one worker thread; binder calls only
- * leave work there, so the app never waits for a route.
- */
-class EngineService(app: Context) : IEngine.Stub() {
-    private val appUid = app.applicationInfo.uid
-    private val context = try {
-        shellContext()
-    } catch (e: Exception) { // Shizuku would hide the reason
-        Log.e(TAG, "no shell identity", e)
-        throw e
-    }
+class EngineService(private val context: Context, private val appUid: Int) : IEngine.Stub() {
     private val audio = audioManager(context)
 
     /** Exists while the mic is muted by us. Android keeps a mute when its owner is killed, so the next engine has to know. */
@@ -56,14 +40,6 @@ class EngineService(app: Context) : IEngine.Stub() {
     private val lock = ReentrantLock()
     @Volatile private var closed = false
     private val tick = Runnable { lock.withLock { if (!closed) look() } }
-
-    /** Shizuku does not end us when the app is uninstalled, and nothing with these rights may stay behind. */
-    private val uninstalled = object : Runnable {
-        override fun run() {
-            if (context.packageManager.getPackagesForUid(appUid) == null) destroy()
-            worker.postDelayed(this, 60_000)
-        }
-    }
 
     // Everything below belongs to the worker.
     private val logic = CallLogic(muted)
@@ -87,15 +63,14 @@ class EngineService(app: Context) : IEngine.Stub() {
         Runtime.getRuntime().addShutdownHook(thread(start = false) { shutDown() })
         audio.addOnModeChangedListener({ worker.post(it) }) { tick.run() }
         worker.post(tick)
-        worker.postDelayed(uninstalled, 60_000)
         Log.i(TAG, "engine started, uid ${Process.myUid()}, app $appUid, mute left behind: $muted")
     }
 
-    // ---- called by the app, and destroy by Shizuku, which has our own uid
+    // ---- called by the app
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         val caller = getCallingUid()
-        if (!mayCall(code, caller, appUid, Process.myUid())) throw SecurityException("not for uid $caller")
+        if (caller != appUid) throw SecurityException("not for uid $caller")
         return super.onTransact(code, data, reply, flags)
     }
 
@@ -154,8 +129,6 @@ class EngineService(app: Context) : IEngine.Stub() {
         preview?.forget()
         preview = null
     }
-
-    override fun destroy() = exitProcess(0) // runs shutDown
 
     private fun work(job: () -> Unit) {
         worker.post { lock.withLock { if (!closed) job() } }

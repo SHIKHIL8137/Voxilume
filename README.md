@@ -1,12 +1,12 @@
 # Voxilume
 
-An Android app that changes your voice live during calls in WhatsApp, Telegram, Instagram, Snapchat and other apps you choose. No internet permission, no account, no ads.
+An Android app that changes your voice live during calls in WhatsApp, Telegram, Instagram, Snapchat and other apps you choose. No second app, no server, no account, no ads.
 
 The name joins *vox*, Latin for voice, and *lume*, light: the voice comes in plain and leaves in colour, as in the icon.
 
-Needs Android 13 or newer (64-bit) and the free helper app [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api). It does not need root.
+Needs Android 13 or newer (64-bit), and Wi-Fi for a few seconds after each restart of the phone. It does not need root or any helper app.
 
-Version 1.3.0. It installs from an APK file.
+Version 1.4.0. It installs from an APK file.
 
 - [What it does](#what-it-does)
 - [Set up once](#set-up-once)
@@ -32,8 +32,8 @@ Version 1.3.0. It installs from an APK file.
 ## Set up once
 
 1. Install the app from a PC: `adb install app-release.apk`
-2. Open **Voxilume**, read the two welcome screens and tap **I agree**, then follow the steps it shows: install Shizuku, start it, allow Voxilume in it, allow notifications, allow the pop-up, allow use in the background.
-3. Some phones have their own battery settings on top: choose "No restrictions" there for Voxilume and Shizuku, and allow both to start by themselves (autostart).
+2. Open **Voxilume**, read the two welcome screens and tap **I agree**, then follow the steps it shows: allow notifications, turn on developer options, connect to Wi-Fi, pair once with a code, allow the pop-up, allow use in the background.
+3. Some phones have their own battery settings on top: choose "No restrictions" there for Voxilume, and allow it to start by itself (autostart).
 4. Tap the gear, then **Change my voice in**, and choose your apps.
 5. Add the tile: pull down Quick Settings, tap edit, drag "Voxilume" up.
 
@@ -45,7 +45,7 @@ Version 1.3.0. It installs from an APK file.
 - "Problem. Your mic is muted" means the voice changer stopped working and the other person hears nothing. Tap **Try again** or **Use my real voice**.
 - Woman, Man and Deep learn your usual pitch in the first second of speech and adjust to it. Younger, Older and Soft stay close to your own voice. If one sounds wrong, move Pitch first, then Tone, and save it.
 
-**After the phone restarts, start Shizuku again.** Until then your real voice is used, and the app says "Setup needed".
+**After the phone restarts, Voxilume starts its engine by itself as soon as there is Wi-Fi.** On a Wi-Fi that is new to it, Android asks you first; tick "Always allow on this network". On some Android versions you have to turn on Wireless debugging yourself. Until then your real voice is used, and the app says what it waits for.
 
 Use it for fun and for your own privacy. Do not use it to deceive anybody or to pose as a real person; that can be a crime.
 
@@ -57,7 +57,7 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 - Voice messages keep your real voice: only calls are changed.
 - When you tap Speaker in a call, there is about a second of silence.
 - A second, cloned WhatsApp is not covered.
-- Some banking apps refuse to run while developer options are on. Turn those off for banking, then start Shizuku again.
+- Some banking apps refuse to run while developer options are on. Turn those off for banking and on again afterwards; Voxilume then starts its engine again.
 - The pop-up cannot be shown over the lock screen; Android does not allow that. Use the notification there.
 - While the pop-up is allowed, a quiet notification stays, because Android closes apps that wait for a call without one.
 - An update of Android or of a calling app can break it. The app is built to notice that and say so.
@@ -66,19 +66,21 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 
 | What you get | How it is done | Where |
 |---|---|---|
-| Your voice goes only into your call | The app has no internet permission, and there is no network code in any part of it. No account, ads, analytics or crash reports. | `AndroidManifest.xml` |
+| Your voice goes only into your call | No server, account, ads, analytics or crash reports. The app has Android's internet permission, because Android asks for it for any connection, even inside the phone. The only connection in the code goes to 127.0.0.1, the phone itself. To find the right port, it asks for the name of the debugging service on the Wi-Fi. | `phone/Adb.kt`, `phone/Debugging.kt` |
 | Nothing is saved | Calls are changed in memory in pieces of 10 ms. The 5-second test recording lives in memory and is gone when you leave the app, when a call starts, or when the app ends for any reason. | `engine/Pump.kt`, `engine/Preview.kt` |
 | Muted if something breaks | If the calling app stops hearing the changed voice, a new route is started before the old one closes. If two tries fail, which takes about 2 seconds, the mic is muted; if the engine dies, it is muted at once. It stays muted until the changed voice is back, the call ends, or you ask for your real voice. | `engine/CallLogic.kt`, `control/MicGuard.kt` |
 | It never claims more than it knows | "Changed voice" is shown only after checking in Android's own list of audio links that the calling app really hears our sound. | `engine/Links.kt` |
 | Only the apps you choose | The route is made for the user ids of those apps, and exists only during a call with the switch on. At the start of any call the mic is opened until the engine sees which app is calling; for an app you did not choose it is closed again and the sound is thrown away. | `engine/Route.kt` |
-| No other app can use the engine | It checks the caller of every request: only Voxilume may use it, and only Shizuku may end it. | `engine/EngineService.kt` |
-| You are asked first | The second welcome screen says what the mic is used for. Nothing starts before "I agree" and your OK in Shizuku. | `ui/WelcomeScreen.kt`, `control/Setup.kt` |
-| Few permissions | Notifications, foreground service, audio settings, vibration, showing the pop-up, start after boot. The app itself does not ask for the mic; the engine uses it through Shizuku. | `AndroidManifest.xml` |
-| Nothing stays behind | After an uninstall the engine notices within about a minute that its app is gone, and ends. | `engine/EngineService.kt` |
+| No other app can use the engine | It checks the caller of every request: only Voxilume may use it. The app in turn takes an engine only from the shell. | `engine/EngineService.kt`, `control/EngineDoor.kt` |
+| You are asked first | The second welcome screen says what the mic is used for. Nothing starts before "I agree" and before you have typed the pairing code. | `ui/WelcomeScreen.kt`, `control/Setup.kt` |
+| The key stays in the phone | The key for the pairing is made in Android's key store, and nobody can take it out. | `phone/Debugging.kt` |
+| Wireless debugging is off again | It is on only for the seconds in which Voxilume needs it, unless you had it on yourself. USB debugging stays on, because Android would end the engine without it. A new computer still has to ask you before it can connect, but one you have allowed is no longer forgotten after 7 days. | `phone/Debugging.kt` |
+| Few permissions | Notifications, foreground service, audio settings, vibration, showing the pop-up, start after boot, network (see above), and switching the debugging settings, which you give by pairing. The app itself does not ask for the mic; the engine uses it with the rights of the shell. | `AndroidManifest.xml` |
+| Nothing stays behind | After an uninstall the engine notices within about a minute that its app is gone, and ends. | `engine/EngineProcess.kt` |
 | No copy in a cloud backup | Android backup is off for this app. | `AndroidManifest.xml` |
 | Real updates only | Every release is signed with one private key, kept outside the project. Android refuses an update signed by anyone else. | `app/build.gradle.kts` |
 
-**What you should know about Shizuku.** Android lets no normal app change a call. Shizuku starts a small part of Voxilume with the rights of a USB debugging connection. That part can do more than a normal app, including using the mic and the internet, so the app's missing internet permission does not bind it. It contains no network code, and you can check that in `app/src/main/java/app/voxilume/engine`. Allow only apps you trust in Shizuku, and install Voxilume only from your own build or from Google Play.
+**What you should know about the extra rights.** Android lets no normal app change a call. By pairing, you give Voxilume the rights of a computer that is connected for USB debugging. That is more than a normal app has: it includes the mic, other apps' settings and the internet. What Voxilume does with it is in `app/src/main/java/app/voxilume/engine`, and there is no network code in there. Install Voxilume only from your own build or from Google Play. To take the rights back, uninstall Voxilume. USB debugging and "Disable adb authorization timeout" then stay as they are until you change them in the developer options.
 
 **Never install a new version during a call.** All parts restart, and your real voice goes out for some seconds.
 
@@ -88,7 +90,7 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
          your mic
             |
 +-----------v------------------------------------------+
-|  Engine: own process with shell rights (Shizuku)     |
+|  Engine: own process with the rights of the shell    |
 |                                                      |
 |  Denoiser > Leveler > PitchShifter > Effects > Route |
 |                                                  |   |
@@ -102,7 +104,14 @@ Use it for fun and for your own privacy. Do not use it to deceive anybody or to 
 +------------------------------+       +----------------------+
 ```
 
-**Two processes.** The app shows the screens and keeps the settings. The engine does the audio. If Android closes the app, the call goes on. If the engine dies, the app mutes the mic and starts a new one.
+**Two processes.** The app shows the screens and keeps the settings. The engine does the audio. If Android closes the app, the call goes on. If the engine dies, the app mutes the mic, and a new engine is there after about a second.
+
+**The start.** Only the phone's debugging shell may do what the engine does. So Voxilume does what a computer does with `adb`, but from inside the phone:
+
+1. You pair it once with the phone's Wireless debugging. The code proves both sides to each other (SPAKE2), and the phone stores Voxilume's public key.
+2. To start the engine, Voxilume turns Wireless debugging on, connects to 127.0.0.1 with that key (TLS 1.3), runs one command and turns it off again. This takes a few seconds.
+3. The engine hands its connection to the app. It finds the app again when that restarts, replaces itself after an update, and ends when the app is uninstalled.
+4. The phone would forget the pairing after 7 days. So Voxilume turns on Android's own "Disable adb authorization timeout" when it is paired. This holds for every computer you have allowed, too.
 
 **The route.** Android has an internal feature that feeds an app sound in place of its mic (`AudioPolicy` with an injected `AudioMix`). It is not open to normal apps, but the shell user may use it. The engine makes a route for the user ids of the chosen apps, at 16 kHz with a 40 ms buffer, and plays the changed voice into it.
 
@@ -134,7 +143,7 @@ A voice is ten numbers (`voice/VoiceSettings.kt`). A new built-in voice is one l
 | Language | Kotlin 2.5 | Android's main language. Fast enough for the audio too: 10 seconds of speech take 0.07 seconds on the PC |
 | Screens | Jetpack Compose, Material 3 (BOM 2026.09), styled after shadcn/ui | Native, light and dark, screen reader support |
 | Font | Geist, SIL Open Font License | Clean and small; licence shown in the app, from `assets/licences` |
-| Extra rights | Shizuku API 13.1.5 | No root needed |
+| Extra rights | Android's own Wireless debugging; the `adb` protocol and SPAKE2 in about 300 lines of Kotlin | No root, no helper app. The usual library for it has a part under the LGPL |
 | Between the processes | AIDL (Binder) | Android's own way; every request carries the caller's identity |
 | Audio | `AudioRecord`, `AudioTrack`, `AudioPolicy` | No audio library, no C++ |
 | Pop-up | An overlay window with the same Compose parts as the screens | One look, no second set of controls |
@@ -149,7 +158,8 @@ The release is not shrunk or obfuscated, because the engine is started by its cl
 ```
 app/src/main/java/app/voxilume/
   voice/     the sound: settings, built-in voices, the chain. Plain Kotlin, no Android.
-  engine/    runs in the Shizuku process: call rules, route, mic, checks
+  engine/    runs in its own process with shell rights: start, call rules, route, mic, checks
+  phone/     pairing and talking to the phone's own debugging service
   control/   the app side: settings, link to the engine, muting, notification, tile, setup steps
   ui/        screens (welcome, home, settings, apps, privacy, licences) and the pop-up
 app/src/main/aidl/       the interface between the two processes
@@ -183,7 +193,7 @@ adb logcat -s FakeCall VoiceEngine Voice
 
 ## Why there is no iPhone version
 
-An iPhone does not allow it. Apple's own way to add sound to a call ([`MicrophoneInjectionMode`](https://developer.apple.com/documentation/avfaudio/avaudiosession/microphoneinjectionmode), iOS 18.2) plays speech *along with* the mic. The other person would still hear the real voice, and muting the mic mutes the added sound too. There is no counterpart to Shizuku.
+An iPhone does not allow it. Apple's own way to add sound to a call ([`MicrophoneInjectionMode`](https://developer.apple.com/documentation/avfaudio/avaudiosession/microphoneinjectionmode), iOS 18.2) plays speech *along with* the mic. The other person would still hear the real voice, and muting the mic mutes the added sound too. There is no counterpart to Android's debugging shell.
 
 So the app is native Android and not built with a cross-platform tool: everything that matters here works only on Android. The `voice` package is plain Kotlin, so an iPhone app that changes *recordings* could reuse it through Kotlin Multiplatform. Building that needs a Mac and an Apple developer account.
 

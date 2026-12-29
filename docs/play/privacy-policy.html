@@ -29,8 +29,10 @@
 <h2>What we collect and share</h2>
 <p>Nothing. Voxilume has no account, no advertising, no analytics and no crash reports. It does not send data to us or to other companies. The app you are calling with receives your changed voice in place of your microphone, and handles it under its own privacy policy.</p>
 
-<h2>Shizuku</h2>
-<p>Voxilume needs Shizuku, a separate free app by another developer. With your permission, Shizuku starts the part of Voxilume that changes the sound in calls and gives it more rights than normal apps have. The microphone is used with these rights too, so Android does not ask you about the microphone separately; Voxilume asks you itself. That part contains no code that connects to the internet. You can withdraw the permission in Shizuku at any time.</p>
+<h2>Extra rights and network</h2>
+<p>Android lets no normal app change the sound in a call. You give Voxilume the extra rights for it by pairing it once with your phone's own Wireless debugging. Voxilume then has the rights of a computer connected for USB debugging, and uses them to change the sound in calls, to switch Wireless debugging on for a few seconds when it has to start, to keep USB debugging on, and to keep your phone from forgetting the pairing after 7 days (Android's setting "Disable adb authorization timeout", which then also holds for computers you have allowed). The microphone is used with these rights too, so Android does not ask you about the microphone separately; Voxilume asks you itself.</p>
+<p>Voxilume has Android's internet permission only to talk to the debugging service inside your own phone. To find that service, it asks for its name on your Wi-Fi network. It connects to no server.</p>
+<p>You can take the rights back at any time by uninstalling Voxilume. You can turn off USB debugging and the other debugging settings in Android's developer options.</p>
 
 <h2>Keeping and deleting</h2>
 <p>Your settings stay on your phone until you delete them. Uninstall Voxilume, or clear its storage in Android's settings, and they are gone. We hold no data about you that we could give you or delete.</p>
